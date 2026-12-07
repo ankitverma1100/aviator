@@ -13,10 +13,17 @@ import {
   type CrashConnectionStatus,
   type CrashPayload,
 } from "../services/crashRealtime";
+import { createMockCrashRealtimeConnection } from "../services/mockBackend";
+import { brand } from "../../../shared/config/brand";
+
+const createConnection = appConfig.features.mockBackend
+  ? createMockCrashRealtimeConnection
+  : createCrashRealtimeConnection;
 
 const MULTIPLIER_SOCKET_URL = appConfig.game.multiplierWsUrl;
 const MULTIPLIER_TOPIC = appConfig.game.multiplierTopic;
 const ROUND_TOPIC_PREFIX = "/topic/round:";
+const MAX_FAILED_CONNECT_ATTEMPTS = 5;
 
 export default function CrashBoard() {
   const {
@@ -33,9 +40,12 @@ export default function CrashBoard() {
     setPreviousHand,
     setPreviousRoundResult,
     roundStats,
-  } = React.useContext(Context);
+    connectionStatus,
+    setConnectionStatus,
+  } = React.useContext(Context) as { connectionStatus: CrashConnectionStatus; [key: string]: any };
 
-  const [connectionStatus, setConnectionStatus] = React.useState<CrashConnectionStatus>("CONNECTING");
+  const [connectAttempt, setConnectAttempt] = React.useState(0);
+  const isConnected = connectionStatus === "CONNECTED";
   const [showCrashOverlay, setShowCrashOverlay] = React.useState(false);
   const [showCrashedText, setShowCrashedText] = React.useState(false);
   const [unityDomReady, setUnityDomReady] = React.useState(false);
@@ -123,12 +133,12 @@ export default function CrashBoard() {
   }, []);
 
   useEffect(() => {
-    setConnectionStatus("CONNECTING");
-    let connection = createCrashRealtimeConnection(
+    let connection = createConnection(
       {
         brokerUrl: MULTIPLIER_SOCKET_URL,
         multiplierTopic: MULTIPLIER_TOPIC,
         roundTopicPrefix: ROUND_TOPIC_PREFIX,
+        maxFailedAttempts: MAX_FAILED_CONNECT_ATTEMPTS,
       },
       {
         onConnectionStatusChange: setConnectionStatus,
@@ -186,7 +196,7 @@ export default function CrashBoard() {
                     const mappedRows = winnerRows.map((item: any) => ({
                       id: String(item?.id || ""),
                       name: String(item?.userId || item?.user || "player"),
-                      avatar: "./avatars/av-5.png",
+                      avatar: String(item?.avatar || "./avatars/av-5.png"),
                       betAmount: Number(item?.amount || 0),
                       target: Number(item?.settledMultiplier || item?.cashoutAt || 0),
                       cashOut: Number(item?.winAmount || 0),
@@ -249,7 +259,7 @@ export default function CrashBoard() {
       }
       connection.disconnect();
     };
-  }, [applyRoundTick, setBettedUsers, setPreviousHand, setPreviousRoundResult, triggerCrashNotification]);
+  }, [applyRoundTick, connectAttempt, setBettedUsers, setConnectionStatus, setPreviousHand, setPreviousRoundResult, triggerCrashNotification]);
 
   useEffect(() => {
     if (previousGameStateRef.current !== GameState) {
@@ -318,19 +328,33 @@ export default function CrashBoard() {
 
   return (
     <div className={`crash-container ${stageEffectClass}`}>
-      <div className="crash-topline">
-        <div className={`socket-pill ${connectionStatus.toLowerCase()}`}>{connectionStatus}</div>
-        <div className="round-stats">
-          <span>State: {roundEvent}</span>
-          <span>Players: {roundStats.players}</span>
-          <span>Bet: {roundStats.totalBet.toFixed(2)}</span>
-          <span>Payout: {roundStats.totalCashOut.toFixed(2)}</span>
-          <span>Top: {topCashout.toFixed(2)}</span>
+      {isConnected && (
+        <div className="crash-topline">
+          <div
+            className="round-stats"
+            title={`Total bet ${roundStats.totalBet.toFixed(2)} · Total payout ${roundStats.totalCashOut.toFixed(2)}`}
+          >
+            <span>Players: {roundStats.players}</span>
+            <span>Top win: {topCashout.toFixed(2)}</span>
+          </div>
         </div>
-      </div>
+      )}
 
-      {connectionStatus !== "CONNECTED" && (
-        <div className="reconnect-banner">Connection unstable. Reconnecting live round feed...</div>
+      {!isConnected && (
+        <div className="reconnect-banner" role="status">
+          {connectionStatus === "DISCONNECTED" ? (
+            <>
+              Game server unavailable.
+              <button type="button" className="reconnect-retry" onClick={() => setConnectAttempt((n) => n + 1)}>
+                Retry
+              </button>
+            </>
+          ) : connectionStatus === "RECONNECTING" ? (
+            "Connection lost. Reconnecting…"
+          ) : (
+            "Connecting to game server…"
+          )}
+        </div>
       )}
 
       <div className="flight-motion" aria-hidden="true" />
@@ -343,18 +367,18 @@ export default function CrashBoard() {
         )}
       </div>
 
-      {unityLoading && (
+      {unityLoading && isConnected && (
         <div className="crash-text-container">
           <div className="crashtext">
             {roundEvent === "CRASHED" || showCrashedText ? (
               <>
-                <div className="flew-away">FLEW AWAY!</div>
+                <div className="flew-away">{brand.crashLabel}</div>
                 <div className="flew-away-value">{Number(currentSecondNum).toFixed(2)}x</div>
               </>
             ) : roundEvent === "BETTING" ? (
               <div className="round-loading-screen">
                 <div className="brand-row">
-                  <span className="aviator-mark">Aviator</span>
+                  <span className="brand-mark">{brand.name}</span>
                 </div>
                 <div className="loader-track">
                   <div className="loader-fill"></div>

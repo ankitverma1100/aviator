@@ -31,6 +31,7 @@ const multiplierTopic = process.env.REACT_APP_MULTIPLIER_TOPIC || "/topic/multip
 const enableLegacySocketIo = false;
 const enableLegacyApi = false;
 const enableHistoryRestFallback = false;
+const mockBackend = process.env.REACT_APP_MOCK_BACKEND === "true";
 
 export const appConfig = {
   env: {
@@ -55,6 +56,7 @@ export const appConfig = {
     enableLegacySocketIo,
     enableLegacyApi,
     enableHistoryRestFallback,
+    mockBackend,
   },
 } as const;
 

@@ -24,14 +24,16 @@ function toRows(previousHand: any[] | undefined): PreviousRow[] {
   return previousHand.map((item: any) => {
     const betAmount = binaryToFloat(item?.betAmount);
     const target = binaryToFloat(item?.target || item?.cashoutAt || 0);
-    const cashOut = binaryToFloat(item?.cashOut || item?.winAmount || betAmount * target);
+    // Losing bets carry the crash point as their multiplier, so only derive a win for bets that cashed out.
+    const cashouted = typeof item?.cashouted === "boolean" ? item.cashouted : binaryToFloat(item?.cashOut || item?.winAmount) > 0;
+    const cashOut = cashouted ? binaryToFloat(item?.cashOut || item?.winAmount || betAmount * target) : 0;
     return {
       name: item?.name || "player",
       avatar: item?.avatar || item?.img || "./avatars/av-5.png",
       betAmount,
       target,
       cashOut,
-      cashouted: cashOut > 0,
+      cashouted,
       roundCrash: Number.isFinite(Number(item?.roundCrash)) ? Number(item?.roundCrash) : undefined,
     };
   });

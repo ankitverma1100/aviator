@@ -4,6 +4,7 @@ import History from "./history";
 // import Crash from "../crash/index";
 import Bet from "./bet";
 import WebGLStarter from "../Crash";
+import { brand } from "../../shared/config/brand";
 
 export default function Main() {
   return (
@@ -17,7 +18,7 @@ export default function Main() {
             <WebGLStarter />
           </div>
           <div className="dom-container">
-            <div className="fun-mode">FUN MODE</div>
+            <div className="fun-mode">{brand.modeLabel}</div>
           </div>
         </div>
       </div>

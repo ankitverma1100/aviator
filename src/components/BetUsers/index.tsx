@@ -1,8 +1,10 @@
 import React from "react";
 import AllData from "./all-data";
 import PreviousData from "./previous-data";
+import TopData from "./top-data";
 import Context from "../../context";
 import "./bets.scss";
+import { brand } from "../../shared/config/brand";
 
 export default function BetsUsers() {
   const { previousHand, bettedUsers, getMyBets } = React.useContext(Context);
@@ -12,7 +14,7 @@ export default function BetsUsers() {
   const header = [
     { type: "all", value: "All Bets" },
     { type: "previous", value: "Previous", onClick: "myBet" },
-    // { type: "top", value: "Top" },
+    { type: "top", value: "Top" },
   ];
 
   const getData = (e) => {
@@ -46,6 +48,8 @@ export default function BetsUsers() {
             <AllData allData={Array.isArray(bettedUsers) ? bettedUsers : []} />
           ) : headerType === "previous" ? (
             <PreviousData previousHand={previousHand} />
+          ) : headerType === "top" ? (
+            <TopData />
           ) : null}
         </div>
         <div className="bets-footer">
@@ -79,7 +83,7 @@ export default function BetsUsers() {
                     <span> Provably Fair - 100% FAIR GAME </span>
                   </div>
                   <div className="top-text description p-2 my-3">
-                    <span>"Aviator" is based on cryptographic technology called "Provably Fair". This technology guarantees 100%
+                    <span>{brand.name} is based on cryptographic technology called "Provably Fair". This technology guarantees 100%
                       fairness of  result. With this technology, it's impossible for any third party to interfere in game process.</span>
                   </div>
                   <div className="text-center text-uppercase text-white"> How it works </div>

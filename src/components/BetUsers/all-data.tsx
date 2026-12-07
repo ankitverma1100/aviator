@@ -1,5 +1,4 @@
 import React from "react";
-import Context from "../../context";
 import { displayName } from "../utils";
 import { BettedUserType, UserType } from "../../utils/interfaces";
 import { binaryToFloat } from "../utils";
@@ -11,7 +10,6 @@ interface AllDataProps {
 }
 
 const AllData = ({ allData }: AllDataProps) => {
-  const { bettedUsers } = React.useContext(Context);
   const safeRows: any[] = Array.isArray(allData) ? (allData as any[]) : [];
   const rows = safeRows;
   const totalBetsCount = rows.length;
@@ -54,8 +52,8 @@ const AllData = ({ allData }: AllDataProps) => {
 
           <div className="total-win-stats">
             <div className="bets">
-              <span className="bets-count">{totalBetsCount}</span>
-              <span className="bets-label">/{bettedUsers?.length || totalBetsCount} Bets</span>
+              <span className="bets-count">{cashedRowsCount}</span>
+              <span className="bets-label">/{totalBetsCount} Bets</span>
             </div>
             <div className="total-win">Total win INR</div>
           </div>

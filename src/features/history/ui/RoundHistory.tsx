@@ -96,6 +96,8 @@ export default function RoundHistory() {
     return [...history].sort((a, b) => b - a).slice(0, 5);
   }, [history]);
 
+  if (history.length === 0) return null;
+
   return (
     <div className="stats">
       <div className="payouts-wrapper">

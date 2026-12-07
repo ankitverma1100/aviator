@@ -32,6 +32,8 @@ type CrashRealtimeConfig = {
   brokerUrl: string;
   multiplierTopic: string;
   roundTopicPrefix?: string;
+  /** Give up (status DISCONNECTED) after this many failed connection attempts in a row. */
+  maxFailedAttempts?: number;
 };
 
 type CrashRealtimeHandlers = {
@@ -93,7 +95,7 @@ export function mapRoundEvent(payload: any): CrashRoundEvent | null {
     cashOut: 0,
     cashouted: false,
     target: 0,
-    img: "",
+    img: String(payload?.img || payload?.avatar || ""),
   };
 
   if (eventType === "BET") {
@@ -166,8 +168,14 @@ export function createCrashRealtimeConnection(
   let multiplierSubscription: StompSubscription | null = null;
   let roundSubscription: StompSubscription | null = null;
   let subscribedRoundTopic = "";
+  let failedAttempts = 0;
+  let stopped = false;
 
-  const onConnectionStatusChange = handlers.onConnectionStatusChange || (() => {});
+  const reportStatus = handlers.onConnectionStatusChange || (() => {});
+  // stompjs fires close/error callbacks after deactivate(); ignore them once stopped.
+  const onConnectionStatusChange = (status: CrashConnectionStatus) => {
+    if (!stopped) reportStatus(status);
+  };
   const onRawMessage = handlers.onRawMessage || (() => {});
 
   const subscribeToRound = (roundId?: string) => {
@@ -201,6 +209,8 @@ export function createCrashRealtimeConnection(
   };
 
   const connect = () => {
+    stopped = false;
+    failedAttempts = 0;
     onConnectionStatusChange("CONNECTING");
 
     client = new Client({
@@ -209,6 +219,7 @@ export function createCrashRealtimeConnection(
       reconnectDelay: 2500,
       debug: () => {},
       onConnect: () => {
+        failedAttempts = 0;
         onConnectionStatusChange("CONNECTED");
         if (!client) return;
         multiplierSubscription = client.subscribe(config.multiplierTopic, (msg) => {
@@ -221,6 +232,11 @@ export function createCrashRealtimeConnection(
         });
       },
       onWebSocketClose: () => {
+        failedAttempts += 1;
+        if (config.maxFailedAttempts && failedAttempts >= config.maxFailedAttempts) {
+          disconnect();
+          return;
+        }
         onConnectionStatusChange("RECONNECTING");
       },
       onWebSocketError: () => {
@@ -236,6 +252,7 @@ export function createCrashRealtimeConnection(
 
   const disconnect = () => {
     onConnectionStatusChange("DISCONNECTED");
+    stopped = true;
     multiplierSubscription?.unsubscribe();
     multiplierSubscription = null;
     roundSubscription?.unsubscribe();

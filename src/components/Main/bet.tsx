@@ -9,7 +9,8 @@ interface BetProps {
 	index: 'f' | 's'
 }
 type FieldNameType = 'betAmount' | 'decrease' | 'increase' | 'singleAmount'
-type BetOptType = '20' | '50' | '100' | '1000'
+type BetOptType = string
+const BET_PRESETS = [20, 50, 100, 1000]
 type GameType = 'manual' | 'auto'
 const AUTH_RESULT_SESSION_KEY = "authResult";
 const PLACE_BET_API_URL = `${appConfig.game.serviceBase}/api/bets/place-bet`;
@@ -105,6 +106,7 @@ const Bet = ({ index }: BetProps) => {
 			currentSecondNum,
 			minBet, maxBet,
 			currentTarget,
+			connectionStatus,
 		update,
 		updateUserBetState,
 		updateUserInfo
@@ -132,7 +134,15 @@ const Bet = ({ index }: BetProps) => {
 	const [activeBetId, setActiveBetId] = React.useState("");
 	const [cashingOut, setCashingOut] = React.useState(false);
 	const previousRoundIdRef = useRef<string>("");
-	const canPlaceBetNow = roundEvent === "BETTING";
+	const balance = Number(state.userInfo.balance) || 0;
+	const betBlockedReason =
+		connectionStatus !== "CONNECTED" ? "OFFLINE"
+			: roundEvent !== "BETTING" ? "NEXT ROUND"
+				: Number(betAmount) < minBet ? `MIN BET ${minBet}`
+					: Number(betAmount) > balance ? "LOW BALANCE"
+						: "";
+	const canPlaceBetNow = !betBlockedReason;
+	const presets = BET_PRESETS.filter((value) => value >= minBet && value <= maxBet);
 
 	const updateUserHand = (patch: Record<string, any>) => {
 		update({
@@ -219,10 +229,6 @@ const Bet = ({ index }: BetProps) => {
 		}
 	}
 
-	const onBetClick = (s: boolean) => {
-		updateUserBetState({ [`${index}betState`]: s })
-	}
-
 	const placeBet = async (): Promise<PlaceBetResponse | null> => {
 		const authResult = getAuthResult();
 		const { userId, clientId, operatorId } = getIdentityFromAuthResult(authResult);
@@ -306,7 +312,8 @@ const Bet = ({ index }: BetProps) => {
 			}
 			window.dispatchEvent(new CustomEvent("aviator-refresh-history"));
 			setActiveBetId(String(placed.betId || ""));
-			onBetClick(true);
+			// Bet is open on the server: show WAITING, then live CASHOUT once the round runs (also arms auto cash-out).
+			updateUserBetState({ [`${index}betted`]: true });
 			return;
 		}
 
@@ -523,37 +530,18 @@ const Bet = ({ index }: BetProps) => {
 								</div>
 							</div>
 						</div>
-						{betState || betted ?
-							<div className="bet-panel-options">
-								<button className="bet-opt disabled">
-									<span>20</span>
+						<div className="bet-panel-options">
+							{presets.map((value) => (
+								<button
+									key={value}
+									className={`bet-opt ${betState || betted ? "disabled" : ""}`}
+									disabled={betState || betted}
+									onClick={() => manualPlus(value, String(value))}
+								>
+									<span>{value}</span>
 								</button>
-								<button className="bet-opt disabled">
-									<span>50</span>
-								</button>
-								<button className="bet-opt disabled">
-									<span>100</span>
-								</button>
-								<button className="bet-opt disabled">
-									<span>1000</span>
-								</button>
-							</div>
-							:
-							<div className="bet-panel-options">
-								<button onClick={() => manualPlus(20, "20")} className="bet-opt">
-									<span>20</span>
-								</button>
-								<button onClick={() => manualPlus(50, "50")} className="bet-opt">
-									<span>50</span>
-								</button>
-								<button onClick={() => manualPlus(100, "100")} className="bet-opt">
-									<span>100</span>
-								</button>
-								<button onClick={() => manualPlus(1000, "1000")} className="bet-opt">
-									<span>1000</span>
-								</button>
-							</div>
-						}
+							))}
+						</div>
 					</div>
 					<div className="bet-panel-actions">
 						{betted ? GameState === "PLAYING" ?
@@ -562,7 +550,7 @@ const Bet = ({ index }: BetProps) => {
 									<label>CASHOUT</label>
 									<label className="amount">
 										<span>{Number(betAmount * currentTarget).toFixed(2)}</span>
-										<span className="currency">INR</span>
+										<span className="currency">{state.userInfo.currency}</span>
 									</label>
 								</span>
 							</button>
@@ -580,10 +568,10 @@ const Bet = ({ index }: BetProps) => {
 								disabled={!canPlaceBetNow || placingBet}
 							>
 								<span>
-									<label>{canPlaceBetNow ? (placingBet ? "PLACING..." : "BET") : roundEvent}</label>
+									<label>{canPlaceBetNow ? (placingBet ? "PLACING..." : "BET") : betBlockedReason}</label>
 									<label className="amount">
 										<span>{Number(betAmount).toFixed(2)}</span>
-										<span className="currency">INR</span>
+										<span className="currency">{state.userInfo.currency}</span>
 									</label>
 								</span>
 							</button>
@@ -710,7 +698,7 @@ const Bet = ({ index }: BetProps) => {
 												</div>
 											</div>}
 									</div>
-									<span >INR</span>
+									<span >{state.userInfo.currency}</span>
 								</div>
 								<div className="content-part">
 									<div className={`input-switch ${inState ? "" : "off"}`}
@@ -746,7 +734,7 @@ const Bet = ({ index }: BetProps) => {
 											</div>
 										</div>}
 									</div>
-									<span >INR</span>
+									<span >{state.userInfo.currency}</span>
 								</div>
 								<div className="content-part">
 									<div className={`input-switch ${single ? "" : "off"}`}
@@ -786,7 +774,7 @@ const Bet = ({ index }: BetProps) => {
 											</div>
 										}
 									</div>
-									<span >INR</span>
+									<span >{state.userInfo.currency}</span>
 								</div>
 							</div>
 							<div className="modal-footer">

@@ -2,7 +2,7 @@ import React from "react";
 
 import SettingsMenu from "./SettingsMenu";
 
-import logo from "../../assets/images/logo.svg";
+import { brand } from "../../shared/config/brand";
 import "../../index.scss";
 import "./header.scss";
 import Context from "../../context";
@@ -22,7 +22,7 @@ export default function Header() {
       <div className="header-container">
         <div className="header-first">
           <div className="logo-container">
-            <img src={logo} alt="logo" className="logo"></img>
+            <span className="logo brand-wordmark">{brand.name}</span>
           </div>
 
           <button className="howto" onClick={() => setHowto("short")}>
@@ -126,10 +126,9 @@ export default function Header() {
               </div>
               <div className="modal-body p-1r">
                 <p className="text-gray">
-                  Aviator is a new generation of iGaming entertainment. You can
-                  win many times more, in seconds! Aviator is built on a
-                  provably fair system, which is currently the only real
-                  guarantee of honesty in the gambling industry.
+                  {brand.name} is a multiplier game: place a bet, watch the multiplier
+                  climb, and cash out before the round crashes. Every round is
+                  provably fair, so you can verify each result yourself.
                 </p>
                 <button className="under-a" onClick={() => setFireSystem(true)}>
                   {" "}
@@ -145,7 +144,7 @@ export default function Header() {
                     />
                   </div>
                 </div>
-                <h6 className="pt-5"> Aviator is as easy to play as 1-2-3: </h6>
+                <h6 className="pt-5"> {brand.name} in three steps: </h6>
                 <div className="steps-container">
                   <div className="step-item">
                     <h3>01</h3>
@@ -173,9 +172,8 @@ export default function Header() {
                 </div>
                 <p className="text-grey mt-20">
                   {" "}
-                  But remember, if you did not have time to Cash Out before the
-                  Lucky Plane flies away, your bet will be lost. Aviator is pure
-                  excitement! Risk and win. It’s all in your hands!{" "}
+                  If the round crashes before you cash out, that bet is lost.
+                  Set an auto cash-out to lock in a target multiplier.{" "}
                 </p>
                 <div className="rules-list">
                   <div className="rules-list-title"> More details</div>

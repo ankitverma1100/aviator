@@ -1,6 +1,8 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useMemo } from "react";
 import { UnityContext } from "react-unity-webgl";
+import type { CrashConnectionStatus } from "./features/crash/services/crashRealtime";
+import { brand } from "./shared/config/brand";
 
 const GAME_SESSION_KEY = "game";
 const AUTH_RESULT_SESSION_KEY = "authResult";
@@ -235,7 +237,7 @@ const unityContext = new UnityContext({
   frameworkUrl: "unity/AirCrash.framework.js",
   codeUrl: "unity/AirCrash.wasm",
   companyName: "Metaversity",
-  productName: "Aviator",
+  productName: brand.name,
   productVersion: "1.0.0",
 });
 
@@ -433,7 +435,7 @@ export const Provider = ({ children }: any) => {
     }
   });
   const [history] = React.useState<number[]>([]);
-  const [networkStatus] = React.useState<"CONNECTED" | "DISCONNECTED">("DISCONNECTED");
+  const [connectionStatus, setConnectionStatus] = React.useState<CrashConnectionStatus>("CONNECTING");
   const [userBetState, setUserBetState] = React.useState<UserStatusType>({
     fbetState: false,
     fbetted: false,
@@ -663,7 +665,8 @@ export const Provider = ({ children }: any) => {
         previousHand: [...previousHand],
         previousRoundResult,
         history: [...history],
-        networkStatus,
+        connectionStatus,
+        setConnectionStatus,
         roundStats,
         setCurrentTarget,
         setBettedUsers,

@@ -167,17 +167,10 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
         top: 0;
         left: 0;
 
+        // Look (a small badge) lives in reference-ui.scss.
         .fun-mode {
           position: absolute;
-          top: 0;
-          left: 0;
-          background: rgba(229, 148, 7, .8);
-          text-align: center;
-          font-size: 14px;
           font-weight: 700;
-          width: 100%;
-          border-radius: 20px 20px 0 0;
-          border: 1px solid #e59407;
         }
       }
     }
@@ -979,7 +972,7 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
     background: rgba(255, 255, 255, 0.55);
   }
 
-  .aviator-mark {
+  .brand-mark {
     font-size: clamp(30px, 4.8vw, 54px);
     color: #ff3155;
     font-family: "Brush Script MT", "Segoe Script", cursive;
