@@ -1,0 +1,345 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,400;0,700;0,900;1,700&display=swap");
+
+/* Values measured from the reference lobby at 1200px wide. Scoped under .lb so global styles.css doesn't leak in. */
+.lb {
+  position: relative;
+  min-height: 100vh;
+  background: #fff;
+  color: #000;
+  font-family: "Roboto Condensed", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.lb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lb ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lb h2 {
+  font-family: inherit;
+  letter-spacing: normal;
+  color: inherit;
+}
+
+.lb button {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  transition: none;
+}
+
+.lb button:hover {
+  transform: none;
+}
+
+/* Header */
+.lb-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 73px;
+  padding: 4px 8px;
+  background: #000;
+  color: #fff;
+}
+
+.lb-logo {
+  display: block;
+  width: 196px;
+  height: 65px;
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 65px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.lb-user {
+  display: flex;
+  align-items: center;
+  margin-top: -10px;
+  line-height: normal;
+}
+
+.lb-search {
+  display: flex;
+  margin-left: 10px;
+  cursor: pointer;
+}
+
+.lb-rules {
+  margin-left: 16px;
+  cursor: pointer;
+}
+
+.lb-balance {
+  margin-left: 32px;
+}
+
+.lb-dropdown {
+  position: relative;
+}
+
+.lb .lb-username {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 16px;
+  line-height: normal;
+  cursor: pointer;
+}
+
+.lb-dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 10;
+  min-width: 160px;
+  padding: 8px 0;
+  background: #fff;
+  color: #000;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.lb .lb-dropdown-menu button {
+  width: 100%;
+  padding: 4px 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lb-header-bottom {
+  height: 41px;
+  padding: 5px 15px;
+  background: #e91c26;
+  color: #fff;
+}
+
+.lb-header-bottom ul {
+  display: flex;
+}
+
+.lb-header-bottom a {
+  display: flex;
+  align-items: center;
+  height: 31px;
+  padding: 5px 15px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21px;
+  text-transform: uppercase;
+}
+
+.lb-header-bottom li:first-child a {
+  padding-left: 0;
+}
+
+.lb-crash span {
+  margin-left: 4px;
+}
+
+/* Body */
+.lb-main {
+  display: flex;
+  margin-top: 4px;
+}
+
+.lb-sidebar {
+  width: 210px;
+  flex-shrink: 0;
+}
+
+.lb .lb-side-title {
+  margin: 0;
+  background: #000;
+  color: #fff;
+}
+
+.lb .lb-side-title button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 30px;
+  padding: 5px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 19.2px;
+  cursor: pointer;
+}
+
+.lb-caret {
+  display: flex;
+  justify-content: center;
+  width: 20px;
+  transform: rotate(180deg);
+}
+
+.lb-caret-down {
+  transform: none;
+}
+
+.lb-side-list a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 2px 15px;
+  background: #bbb;
+  border-bottom: 1px solid #9e9e9e;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.lb-blink {
+  animation: lb-blinker 1s linear infinite;
+}
+
+@keyframes lb-blinker {
+  50% {
+    opacity: 0;
+  }
+}
+
+.lb-center {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px 0 5px;
+}
+
+.lb-casino-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.lb .lb-casino-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(14.28% - 2px);
+  aspect-ratio: 1 / 0.54;
+  margin: 0 2px 2px 0;
+  padding: 4px;
+  color: #fff;
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+
+.lb .lb-casino-item:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.lb-error {
+  margin: 8px 0;
+  color: #e91c26;
+}
+
+/* Footer */
+.lb-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  height: 48px;
+  padding: 4px 8px;
+  background: #000;
+  color: #fff;
+}
+
+.lb-footer-links {
+  display: flex;
+}
+
+.lb-footer-links a {
+  padding: 8px;
+  font-weight: 700;
+}
+
+.lb-support {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 28.8px;
+  text-align: center;
+}
+
+.lb-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+}
+
+.lb-secure {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  line-height: normal;
+}
+
+.lb-age {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #c8102e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px #444;
+}
+
+.lb-copy {
+  margin: 0;
+  text-align: center;
+}
+
+/* Reference hides the red nav, search and username below the xl breakpoint. */
+@media (max-width: 1199px) {
+  .lb-xl {
+    display: none !important;
+  }
+}
+
+@media (max-width: 991px) {
+  .lb-sidebar {
+    display: none;
+  }
+
+  .lb .lb-casino-item {
+    width: calc(25% - 2px);
+  }
+
+  .lb-footer {
+    grid-template-columns: 1fr;
+    height: auto;
+    text-align: center;
+  }
+
+  .lb-footer-links {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 575px) {
+  .lb .lb-casino-item {
+    width: calc(50% - 2px);
+  }
+}

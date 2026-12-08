@@ -1,13 +1,25 @@
 import React, { useEffect } from "react";
-import axios from "axios";
 import "./bets.scss";
 import { appConfig } from "../../shared/config/appConfig";
-import { displayName } from "../utils";
+import { binaryToFloat, displayName } from "../utils";
+
+// Same row shape as /api/bets/last-round-winner, sorted by win amount (server side).
+const TOP_WINS_API_URL = `${appConfig.game.serviceBase}/api/bets/top-wins`;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const RANGE_MS = { day: DAY_MS, month: 30 * DAY_MS, year: 365 * DAY_MS };
+
+const money = (value: number) =>
+  value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// Reference shows dd.mm.yy.
+const formatDate = (d: Date) =>
+  [d.getDate(), d.getMonth() + 1, d.getFullYear() % 100].map((n) => String(n).padStart(2, "0")).join(".");
 
 type TopRow = {
   name: string;
   avatar?: string;
   date: string;
+  createdAt?: number;
   roundId?: string;
   serverSeed?: string;
   hash?: string;
@@ -35,7 +47,8 @@ const TopHistory = () => {
   });
 
   const metricSortedRows = React.useMemo(() => {
-    const rows = [...history];
+    const since = Date.now() - RANGE_MS[rangeType];
+    const rows = history.filter((row) => !row.createdAt || row.createdAt >= since);
     if (metricType === "x") {
       return rows.sort((a, b) => b.resultX - a.resultX);
     }
@@ -43,7 +56,7 @@ const TopHistory = () => {
       return rows.sort((a, b) => b.roundMaxX - a.roundMaxX);
     }
     return rows.sort((a, b) => b.winInr - a.winInr);
-  }, [history, metricType]);
+  }, [history, metricType, rangeType]);
 
   const getMultiplierClass = (value: number) => {
     if (value < 2) return "blue";
@@ -91,45 +104,38 @@ const TopHistory = () => {
     [fairnessModal.row, fairnessModal.target]
   );
 
-  const callDate = async (date: "day" | "month" | "year") => {
+  const load = React.useCallback(async () => {
     try {
-      let response = await axios.get(
-        `${appConfig.platform.apiBase}/get-${date}-history`
+      const res = await fetch(TOP_WINS_API_URL);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = await res.json();
+      const list = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : [];
+      setHistory(
+        list.map((item: any) => ({
+          name: String(item?.userId || item?.user || "player"),
+          avatar: item?.avatar || "./avatars/av-5.png",
+          createdAt: Number(new Date(item?.createdAt)) || undefined,
+          date: item?.createdAt ? formatDate(new Date(item.createdAt)) : "",
+          roundId: String(item?.roundId || ""),
+          serverSeed: item?.serverSeed,
+          hash: item?.hash,
+          betInr: Number(binaryToFloat(item?.amount)),
+          winInr: Number(binaryToFloat(item?.winAmount)),
+          resultX: Number(binaryToFloat(item?.settledMultiplier || item?.cashoutAt)),
+          roundMaxX: Number(item?.roundCrash) || Number(binaryToFloat(item?.settledMultiplier || item?.cashoutAt)),
+        }))
       );
-      const apiRows = response?.data?.data;
-      if (!Array.isArray(apiRows) || apiRows.length === 0) {
-        setHistory([]);
-        return;
-      }
-      const mapped: TopRow[] = apiRows.slice(0, 40).map((item: any) => ({
-        name: item?.userinfo?.[0]?.userName || item?.name || "player",
-        avatar: item?.userinfo?.[0]?.avatar || item?.avatar || "./avatars/av-5.png",
-        date: item?.createdAt ? new Date(item.createdAt).toLocaleString("en-GB", { hour12: false }).replace(",", "") : "",
-        roundId: String(item?.flyDetailID || item?.roundId || item?._id || ""),
-        serverSeed: item?.serverSeed,
-        hash: item?.hash || item?.combinedHash,
-        clientSeeds: Array.isArray(item?.seedOfUsers)
-          ? item.seedOfUsers.slice(0, 3).map((u: any) => ({
-              name: displayName(u?.userName || "player"),
-              avatar: u?.avatar || "./avatars/av-5.png",
-              seed: String(u?.seed || ""),
-            }))
-          : undefined,
-        betInr: Number(item?.betAmount || 0),
-        winInr: Number(item?.winAmount || (Number(item?.betAmount || 0) * Number(item?.cashoutAt || 0))),
-        resultX: Number(item?.cashoutAt || item?.result || 0),
-        roundMaxX: Number(item?.roundMax || item?.maxX || item?.cashoutAt || 0),
-      }));
-      setHistory(mapped);
-    } catch (error: any) {
-      console.log("callDate", error);
-      setHistory([]);
+    } catch {
+      // keep the last good list on a failed refresh
     }
-  };
+  }, []);
 
   useEffect(() => {
-    callDate("day");
-  }, []);
+    void load();
+    // Fired at the start of every betting phase.
+    window.addEventListener("aviator-refresh-history", load);
+    return () => window.removeEventListener("aviator-refresh-history", load);
+  }, [load]);
 
   return (
     <>
@@ -162,11 +168,7 @@ const TopHistory = () => {
               key={item.value}
               type="button"
               onClick={() => {
-                if (rangeType !== item.value) {
-                  const next = item.value as "day" | "month" | "year";
-                  setRangeType(next);
-                  callDate(next);
-                }
+                setRangeType(item.value as "day" | "month" | "year");
               }}
               className={`top-tab-switcher__tab ${rangeType === item.value ? "top-tab-switcher__tab--active" : ""}`}
             >
@@ -206,15 +208,12 @@ const TopHistory = () => {
               {metricSortedRows.map((item, index) => (
                 <div key={index} className="top-wins-list-item">
                   <div className="top-wins-list-item-row">
-                    <img className="avatar" alt={item.avatar || "avatar"} src={item.avatar || "/avatars/av-5.png"} />
+                    <img className="avatar" alt={item.avatar || "avatar"} src={item.avatar || "./avatars/av-5.png"} />
                     <div className="column username-date">
                       <div className="username">{displayName(item.name)}</div>
                       <div className="date">{item.date}</div>
                     </div>
                     <div className="buttons-group">
-                      <button type="button" aria-label="Share Bet" className="btn" disabled>
-                        <div className="icon share-i"></div>
-                      </button>
                       <button
                         type="button"
                         aria-label="Check Fairness"
@@ -230,22 +229,22 @@ const TopHistory = () => {
                     <div className="column bet-details">
                       <div className="bet-details-row">
                         <div className="description">Bet INR</div>
-                        <div className="value">{item.betInr.toFixed(2)}</div>
+                        <div className="value">{money(item.betInr)}</div>
                       </div>
                       <div className="bet-details-row">
                         <div className="description">Win INR</div>
-                        <div className="value">{item.winInr.toFixed(2)}</div>
+                        <div className="value">{money(item.winInr)}</div>
                       </div>
                     </div>
 
                     <div className="column bet-details">
                       <div className="bet-details-row">
                         <div className="description">Result</div>
-                        <div className={`value ${getMultiplierClass(item.resultX)}`}>{item.resultX.toFixed(2)}x</div>
+                        <div className={`value ${getMultiplierClass(item.resultX)}`}>{money(item.resultX)}x</div>
                       </div>
                       <div className="bet-details-row">
                         <div className="description">Round max.</div>
-                        <div className={`value ${getMultiplierClass(item.roundMaxX)}`}>{item.roundMaxX.toFixed(2)}x</div>
+                        <div className={`value ${getMultiplierClass(item.roundMaxX)}`}>{money(item.roundMaxX)}x</div>
                       </div>
                     </div>
                   </div>

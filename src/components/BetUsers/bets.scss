@@ -291,7 +291,7 @@
   color: #8693a8;
   font-size: 11px;
   display: grid;
-  grid-template-columns: 1.6fr 1fr 0.6fr 1fr;
+  grid-template-columns: minmax(0, 1.6fr) 1fr 1.1fr 0.9fr; // reference: bet ends ~57%, X centred ~69%, win flush right
   align-items: center;
   padding: 0 10px;
 }
@@ -308,7 +308,7 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
   color: #b8c3d4;
   display: grid;
-  grid-template-columns: 1.6fr 1fr 0.6fr 1fr;
+  grid-template-columns: minmax(0, 1.6fr) 1fr 1.1fr 0.9fr; // reference: bet ends ~57%, X centred ~69%, win flush right
   align-items: center;
   padding: 0 10px;
   font-size: 13px;
@@ -348,13 +348,21 @@
   }
 }
 
-.bet-list-item-column.win {
+.bet-list-item-column.bet,
+.bet-list-item-column.win,
+.bets-list-header-item.bet,
+.bets-list-header-item.win {
   text-align: right;
+  white-space: nowrap;
 }
 
 .bet-list-item-column.x {
   display: flex;
   justify-content: center;
+}
+
+.bets-list-header-item.x {
+  text-align: center;
 }
 
 .previous-result-card {
@@ -387,35 +395,34 @@
   font-weight: 700;
 }
 
+// Reference: both switcher rows share one dark card; active pill #2c2d30.
 .top-tab-switcher {
-  margin: 0 10px 8px;
+  margin: 0 8px 4px;
+  padding: 4px;
   display: grid;
-  gap: 6px;
+  gap: 4px;
+  border-radius: 18px;
+  background: #141516;
 }
 
 .top-tab-switcher-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  height: 34px;
-  background: #0f1218;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 3px;
+  height: 32px;
 
   .top-tab-switcher__tab {
     width: 100%;
     height: 100%;
     border: 0;
-    border-radius: 10px;
+    border-radius: 14px;
     background: transparent;
-    color: #9eabbe;
-    font-size: 12px;
-    font-weight: 500;
+    color: #9ea0a3;
+    font-size: 13px;
+    font-weight: 400;
     cursor: pointer;
 
     &.top-tab-switcher__tab--active {
-      background: #2b3038;
+      background: #2c2d30;
       color: #ffffff;
     }
   }
@@ -427,15 +434,16 @@
 
 .top-wins-list {
   height: 100%;
+  margin: 0 8px;
+  overflow-y: auto;
 }
 
 .top-wins-list-item {
-  margin-top: 6px;
+  margin-top: 4px;
   border-radius: 16px;
-  border: 1px solid rgba(78, 164, 51, 0.42);
-  background: linear-gradient(90deg, rgba(22, 55, 18, 0.9) 0%, rgba(29, 62, 18, 0.9) 48%, rgba(20, 45, 17, 0.9) 100%);
+  background: #101112;
   padding: 8px 10px;
-  color: #d9e2ef;
+  color: #fff;
 }
 
 .top-wins-list-item-row {
@@ -463,7 +471,7 @@
       height: 34px;
       border: 0;
       border-radius: 999px;
-      background: rgba(13, 16, 22, 0.65);
+      background: #2c2d30;
       padding: 0;
       display: flex;
       align-items: center;
@@ -474,6 +482,8 @@
         width: 18px;
         height: 18px;
         opacity: 0.8;
+        background: url("../../assets/images/provabyfire.svg") no-repeat center / contain;
+        filter: grayscale(1) brightness(1.6);
       }
     }
 
@@ -493,16 +503,16 @@
     display: flex;
     justify-content: space-between;
     gap: 6px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .description {
-    color: #a8b4c6;
+    color: #9ea0a3;
     white-space: nowrap;
   }
 
   .value {
-    color: #dbe4ef;
+    color: #fff;
     white-space: nowrap;
   }
 
@@ -529,22 +539,21 @@
 
 .top-wins-list-item {
   .avatar {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.2);
     margin-right: 8px;
   }
 
   .username {
     font-size: 14px;
-    color: #e7edf8;
-    line-height: 1.1;
+    color: #fff;
+    line-height: 1.2;
   }
 
   .date {
-    font-size: 12px;
-    color: #98a6b8;
+    font-size: 13px;
+    color: #9ea0a3;
   }
 }
 
@@ -689,7 +698,6 @@
   .bet-list-item {
     margin-left: 8px;
     margin-right: 8px;
-    grid-template-columns: minmax(0, 1.35fr) 0.9fr 0.7fr 0.95fr;
     padding-left: 8px;
     padding-right: 8px;
     column-gap: 6px;
@@ -720,10 +728,15 @@
   }
 }
 
+// Phones: sizes measured off the reference bets panel (2x screenshot / 2).
+// Everything inset 8px; card 68px; header 31px; rows 32px with 4px gaps; no borders.
 @media (max-width: 479.98px) {
   .total-win-container {
-    margin: 0 6px 8px;
-    padding: 8px 8px 10px;
+    margin: 0 8px;
+    min-height: 68px;
+    padding: 6px 10px;
+    border: 0;
+    background: #141516;
 
     .avatars {
       max-width: 70px;
@@ -737,40 +750,61 @@
     }
 
     .cashout-value {
-      font-size: 20px;
+      font-size: 19px;
+    }
+
+    .total-win-stats {
+      font-size: 13px;
+    }
+
+    .total-win {
+      font-size: 11px;
     }
   }
 
   .bets-list-header,
   .bet-list-item {
-    margin-left: 6px;
-    margin-right: 6px;
-    grid-template-columns: minmax(0, 1.1fr) 0.8fr 0.65fr 0.9fr;
+    margin-left: 0;
+    margin-right: 0;
+    left: 0;
+    top: 0;
     column-gap: 4px;
   }
 
   .bets-list-header {
-    height: 28px;
-    padding-left: 6px;
-    padding-right: 6px;
+    margin: 0 8px;
+    height: 31px;
+    padding: 0 8px;
+    background: transparent;
+    font-size: 10px;
   }
 
   .bet-list-item {
-    min-height: 40px;
-    padding-left: 6px;
-    padding-right: 6px;
-    font-size: 11px;
+    height: 32px;
+    min-height: 32px;
+    margin-top: 4px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 16px;
+    background: #101112;
+    font-size: 14px;
   }
 
   .bet-list-item-column.player .avatar {
-    width: 20px;
-    height: 20px;
-    min-width: 20px;
-    margin-right: 4px;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    margin-right: 6px;
   }
 
   .bet-list-item-column.player .username {
-    font-size: 11px;
+    font-size: 14px;
+  }
+
+  // Same panel height as the other tabs: switcher (~76px) + list fill the 8-row block.
+  .top-list,
+  .top-wins-list {
+    height: 316px;
   }
 }
 

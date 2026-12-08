@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { PiListBold } from "react-icons/pi";
 import { GiServerRack } from "react-icons/gi";
 
 import {
@@ -246,7 +245,9 @@ const Menu = ({ setHowto, showChat = false }) => {
           dismissHandler(e)
         }
       >
-        <PiListBold color="#83878e" size={20} />
+        <svg width="12" height="9" viewBox="0 0 12 9" aria-hidden="true">
+          <path d="M.75 .75h10.5M.75 4.5h10.5M.75 8.25h10.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
       </button>
       {showChat && (
         <button

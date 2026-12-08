@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useLayoutEffect, useRef } from "react";
 import Context from "../../../context";
 import { appConfig } from "../../../shared/config/appConfig";
 
 const HISTORY_API_URL = appConfig.game.historyUrl;
-type HistoryFilter = "all" | "low" | "mid" | "high";
 const HISTORY_LIMIT = 40;
 
 function toNumber(value: unknown) {
@@ -40,7 +39,6 @@ export default function RoundHistory() {
   const { history: socketHistory } = React.useContext(Context);
   const [showHistory, setShowHistory] = React.useState(false);
   const [history, setHistory] = React.useState<number[]>([]);
-  const [filter, setFilter] = React.useState<HistoryFilter>("all");
 
   const fetchHistory = React.useCallback(async () => {
     try {
@@ -85,27 +83,36 @@ export default function RoundHistory() {
     }
   }, [socketHistory]);
 
-  const filteredHistory = useMemo(() => {
-    if (filter === "low") return history.filter((item) => item < 2);
-    if (filter === "mid") return history.filter((item) => item >= 2 && item < 10);
-    if (filter === "high") return history.filter((item) => item >= 10);
-    return history;
-  }, [history, filter]);
+  // Bump a key only when one new result is pushed onto the front, so refetches of the same list don't animate.
+  const prevHistory = useRef<number[]>([]);
+  const [slideKey, setSlideKey] = React.useState(0);
+  const stripRef = useRef<HTMLDivElement>(null);
 
-  const topMultipliers = useMemo(() => {
-    return [...history].sort((a, b) => b - a).slice(0, 5);
+  useEffect(() => {
+    const prev = prevHistory.current;
+    prevHistory.current = history;
+    if (prev.length > 0 && history.length > 0 && history.slice(1, 20).join() === prev.slice(0, 19).join()) {
+      setSlideKey((k) => k + 1);
+    }
   }, [history]);
+
+  // The strip slides right by exactly the new item's width (multipliers differ in width).
+  useLayoutEffect(() => {
+    const first = stripRef.current?.firstElementChild as HTMLElement | null;
+    if (slideKey && first) {
+      stripRef.current!.style.setProperty("--slide-by", `${first.offsetWidth + parseFloat(getComputedStyle(first).marginRight)}px`);
+    }
+  }, [slideKey]);
 
   if (history.length === 0) return null;
 
   return (
     <div className="stats">
       <div className="payouts-wrapper">
-        <div className="payouts-block">
-          {!!filteredHistory.length &&
-            filteredHistory.slice(0, 20).map((item, key) => (
+        <div key={slideKey} ref={stripRef} className={`payouts-block ${slideKey ? "sliding" : ""}`}>
+          {history.slice(0, 20).map((item, key) => (
               <div key={key} className="payout">
-                <div className={`item opacity-${100 - 2 * key} ${Number(item) < 2 ? "blue" : Number(item) < 10 ? "purple" : "big"}`}>
+                <div className={`item ${Number(item) < 2 ? "blue" : Number(item) < 10 ? "purple" : "big"}`}>
                   {Number(item).toFixed(2)}x
                 </div>
               </div>
@@ -113,47 +120,42 @@ export default function RoundHistory() {
         </div>
       </div>
 
-      <div className="button-block" onClick={() => setShowHistory(!showHistory)}>
-        <div className="button dropdown-toggle">
-          <div className="trigger">
-            <div className="history-icon"></div>
-            <div className={`dd-icon ${showHistory ? "up" : ""}`}></div>
-          </div>
-        </div>
+      <div className="button-block">
+        <button
+          type="button"
+          className="button dropdown-toggle"
+          aria-label="Round history"
+          aria-expanded={showHistory}
+          onClick={() => setShowHistory(!showHistory)}
+        >
+          <svg width="11" height="3" viewBox="0 0 11 3" aria-hidden="true">
+            <circle cx="1.25" cy="1.5" r="1.25" />
+            <circle cx="5.5" cy="1.5" r="1.25" />
+            <circle cx="9.75" cy="1.5" r="1.25" />
+          </svg>
+        </button>
       </div>
 
-      {!!showHistory && (
+      {showHistory && (
         <div className="dropdown-menu">
           <div className="wrapper">
             <div className="header-2">
               <div>Round History</div>
-            </div>
-
-            <div className="history-filter-row">
-              <button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>All</button>
-              <button className={filter === "low" ? "active" : ""} onClick={() => setFilter("low")}>{"<2x"}</button>
-              <button className={filter === "mid" ? "active" : ""} onClick={() => setFilter("mid")}>2x-10x</button>
-              <button className={filter === "high" ? "active" : ""} onClick={() => setFilter("high")}>{">=10x"}</button>
-            </div>
-
-            <div className="top-multipliers">
-              <span className="label">Top:</span>
-              {topMultipliers.map((item, idx) => (
-                <span key={idx} className={`top-chip ${item < 2 ? "blue" : item < 10 ? "purple" : "big"}`}>
-                  {item.toFixed(2)}x
-                </span>
-              ))}
+              <button type="button" className="history-close" aria-label="Close round history" onClick={() => setShowHistory(false)}>
+                <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
+                  <path d="M1 1l6 6M7 1L1 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              </button>
             </div>
 
             <div className="payouts-block">
-              {!!filteredHistory.length &&
-                filteredHistory.slice(0, 160).map((item, key) => (
-                  <div key={key} className="payout">
-                    <div className={`bubble-multiplier ${Number(item) < 2 ? "blue" : Number(item) < 10 ? "purple" : "big"}`}>
-                      {Number(item).toFixed(2)}x
-                    </div>
+              {history.map((item, key) => (
+                <div key={key} className="payout">
+                  <div className={`bubble-multiplier ${item < 2 ? "blue" : item < 10 ? "purple" : "big"}`}>
+                    {item.toFixed(2)}x
                   </div>
-                ))}
+                </div>
+              ))}
             </div>
           </div>
         </div>

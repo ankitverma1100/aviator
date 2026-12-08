@@ -3,42 +3,81 @@
 // ---- White-label theme ----
 // Override these on :root (or a wrapper class) to reskin for another operator.
 :root {
-  --text: #e6edf7;
-  --muted: #8aa0bd;
-  --accent: #2dd4bf; // teal: wins, cash-outs, highlights
-  --accent-2: #f5a524; // amber: balance, brand, cash-out button
-  --danger: #f43f5e;
-  --app-bg: radial-gradient(circle at top, #0f1e36 0%, #081120 56%, #050a14 100%);
-  --header-bg: linear-gradient(90deg, #0b1628 0%, #0a1322 50%, #08101d 100%);
-  --panel-bg:
-    radial-gradient(circle at 20% 0%, rgba(45, 212, 191, 0.08) 0%, rgba(45, 212, 191, 0) 40%),
-    linear-gradient(180deg, #0f1b2e 0%, #0b1526 50%, #09111f 100%);
-  --stage-bg:
-    linear-gradient(rgba(45, 212, 191, 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
-    linear-gradient(90deg, rgba(45, 212, 191, 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
-    radial-gradient(circle at 30% 100%, #0e3a4a 0%, #071426 55%, #040913 100%);
-  --tab-active: #1c3350;
-  --win-border: rgba(45, 212, 191, 0.45);
-  --win-row-bg: linear-gradient(90deg, rgba(13, 74, 72, 0.7) 0%, rgba(9, 38, 44, 0.75) 100%);
-  --bet-bg: linear-gradient(180deg, #2dd4bf 0%, #0f9e8e 100%);
-  --bet-border: rgba(153, 246, 228, 0.7);
-  --bet-text: #04201d;
-  --cashout-bg: linear-gradient(180deg, #fbbf24 0%, #e08a0b 100%);
-  --cancel-bg: linear-gradient(180deg, #e11d48 0%, #9f1239 100%);
-  --cancel-border: rgba(253, 164, 175, 0.4);
-  --idle-bg: linear-gradient(180deg, #1c2d45 0%, #142236 100%);
+  --text: #ffffff;
+  --muted: #9ea0a3;
+  --accent: #28a909; // green: wins, BET, highlights
+  --accent-2: #e50539; // red: brand
+  --danger: #cb011a;
+  --app-bg: #0e0e0e;
+  --header-bg: #141414;
+  --panel-bg: #1b1c1d;
+  --stage-bg: radial-gradient(circle at 50% 100%, #2a0a12 0%, #141414 55%, #0e0e0e 100%);
+  --tab-active: #2c2d30;
+  --win-border: #427f00;
+  --win-row-bg: #123405;
+  --bet-bg: #28a909;
+  --bet-border: #b2f2a3;
+  --bet-text: #ffffff;
+  --cashout-bg: #d07206;
+  --cancel-bg: #cb011a;
+  --cancel-border: #ff7d8b;
+  --idle-bg: #2c2d30;
   --brand-font: "Exo 2", "Segoe UI", sans-serif;
 }
 
 .main-container {
   background: var(--app-bg);
   color: var(--text);
-  padding-top: 42px;
+  padding-top: 79px; // 37px exit bar + 42px header
   min-height: 100vh;
 }
 
 .header {
-  height: 42px;
+  height: 79px;
+  display: flex;
+  flex-direction: column; // exit bar stacked above the game header
+}
+
+.header .exit-bar,
+.header .header-container {
+  width: 100%;
+  flex: none;
+}
+
+.header .header-container {
+  height: 42px !important;
+}
+
+// Operator bar above the game header (reference): game name left, underlined EXIT right.
+.header .exit-bar {
+  height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  background: #000;
+  color: #fff;
+}
+
+.header .exit-bar-title,
+.header .exit-bar-button {
+  font-family: "Roboto Condensed", "Arial Narrow", sans-serif;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.header .exit-bar-title {
+  font-weight: 500;
+}
+
+.header .exit-bar-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .header .header-container {
@@ -59,15 +98,17 @@
 }
 
 .header .second-block .balance .amount {
-  color: var(--accent-2);
+  color: #d8d8d8;
   font-size: 22px;
   font-weight: 800;
   letter-spacing: 0.3px;
 }
 
+// Reference shows the currency at the same size and weight as the amount.
 .header .second-block .balance .currency {
-  color: #a7adb8;
-  font-size: 14px;
+  color: #d8d8d8;
+  font-size: 22px;
+  font-weight: 800;
 }
 
 .game-container {
@@ -178,8 +219,25 @@
 }
 
 .bets-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: #0a0c11;
+  // Reference: 40px row inside the panel, same background, grey shield + "Provably Fair Game".
+  height: 40px;
+  padding: 0 16px !important;
+  border: 0;
+  background: transparent;
+
+  .provably-fair-block {
+    height: auto;
+  }
+
+  .provably-fair .i-fair {
+    margin: 0 8px 0 0;
+    filter: grayscale(1) brightness(1.6);
+  }
+
+  .provably-fair .text-provably-fair {
+    font-size: 13px;
+    line-height: 1;
+  }
 }
 
 .game-play {
@@ -191,17 +249,20 @@
   min-width: 0;
 }
 
+// Plain coloured multipliers on the page background, "•••" pill at the end (reference strip).
 .game-play .result-history {
-  min-height: 28px;
-  max-height: 28px;
+  min-height: 32px;
+  max-height: 32px;
   margin: 0;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(90deg, #0e1117 0%, #0b0d12 100%);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .game-play .result-history .stats {
-  height: 28px;
+  height: 32px;
+  padding: 0 8px 0 7px;
+  font-size: 13px;
 }
 
 .game-play .result-history:empty {
@@ -241,16 +302,11 @@
   color: #6f7a8c;
 }
 
-.game-play .result-history .payout .item {
-  background: transparent;
-  padding: 0;
-}
-
 .game-play .stage-board {
   margin-top: 0;
   min-height: 260px;
-  // 258px = header 42 + container padding 16 + history 28 + gaps 16 + bet panel 156.
-  height: calc(100vh - 258px);
+  // 262px = header 42 + container padding 16 + history 32 + gaps 16 + bet panel 156.
+  height: calc(100vh - 262px);
 }
 
 .game-play .play-board-wrapper .stage-canvas {
@@ -390,10 +446,11 @@
     gap: 6px;
   }
 
-  // Shorter canvas on phones so the BET button sits above the fold.
+  // Phones: stage keeps the reference proportions (~1.83:1), which also keeps the BET button above the fold.
   .game-play .stage-board {
-    height: clamp(220px, 34vh, 340px) !important;
-    min-height: 220px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 11 / 6;
   }
 
   .bet-controls .controls .bet-control {
@@ -450,12 +507,7 @@
   }
 
   .header .second-block .balance .currency {
-    font-size: 12px;
-  }
-
-  .game-play .result-history {
-    min-height: 32px;
-    max-height: none;
+    font-size: 18px;
   }
 
   .crash-topline {
@@ -477,17 +529,75 @@
     width: 58px;
   }
 
-  .header .second-block .balance .amount {
-    font-size: 16px;
+  // Phone spacing from the reference: panels inset 4px, 4px between stage, bet panel and bets list, no borders.
+  // !important: index.scss forces 5px side padding and an 8px info-board top padding below 992px.
+  .game-container {
+    padding: 4px !important;
   }
 
+  .game-play {
+    gap: 4px;
+  }
+
+  .game-play .bet-controls .controls .bet-control {
+    margin: 0;
+  }
+
+  .info-board {
+    padding-top: 0 !important;
+  }
+
+  .info-board .bets-block {
+    border: 0;
+  }
+
+  .info-board .bet-block-nav {
+    min-height: 32px;
+    max-height: none; // index.scss caps it at 24px
+    margin: 8px 8px 4px;
+  }
+
+  .info-board .bet-block-nav .navigation-switcher {
+    height: 32px;
+    padding: 4px;
+    gap: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #141516;
+  }
+
+  .info-board .bet-block-nav .navigation-switcher .tab {
+    border-radius: 999px;
+  }
+
+  .info-board .bet-block-nav .navigation-switcher .click {
+    background: #2c2d30;
+  }
+
+  .info-board .cdk-virtual-scroll-viewport {
+    margin: 0 8px;
+    padding-right: 0;
+  }
+
+  .bets-list-viewport {
+    margin-top: 0 !important;
+  }
+
+  // Measured off the reference phone header (2x screenshot).
+  .header .header-container {
+    padding-right: 4px;
+  }
+
+  .header .second-block .balance {
+    padding: 0;
+  }
+
+  .header .second-block .balance .amount,
   .header .second-block .balance .currency {
-    font-size: 11px;
-  }
-
-  .game-play .result-history .stats {
-    padding: 0 4px;
-    font-size: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #e0e0e0;
   }
 
   .game-play .play-board-wrapper .stage-canvas {
@@ -501,8 +611,11 @@
     font-size: 10px;
   }
 
+  // Reference shows 8 rows at a time: 8 x (32px row + 4px gap); the rest scrolls.
   .info-board .data-list > .cdk-virtual-scroll-viewport {
-    min-height: 200px;
+    flex: none;
+    min-height: 0;
+    height: 288px !important;
   }
 }
 
@@ -521,20 +634,26 @@
   white-space: nowrap;
 }
 
+// Multiplier and crash text: heavy plain sans, sizes measured off the reference (2x / 2).
 .crashtext {
-  font-family: var(--brand-font);
+  font-family: Roboto, sans-serif;
+  font-weight: 900;
   color: var(--text);
 
   .flew-away {
-    color: var(--muted);
-    letter-spacing: 6px;
-    font-weight: 600;
+    color: #fff;
+    font-size: clamp(20px, 5.3vw, 30px);
+    font-weight: 400;
+    line-height: 26px;
+    letter-spacing: 0;
+    margin: -20px 0 16px; // label sits higher than centre, ~16px above the number
   }
 
   .flew-away-value {
-    color: var(--danger);
-    font-style: italic;
-    animation: brand-crash-shake 380ms ease-out;
+    color: #c4252d;
+    font-size: clamp(72px, 19vw, 120px);
+    font-weight: 900;
+    line-height: 1;
   }
 
   .brand-mark {
@@ -547,46 +666,34 @@
   }
 
   .loader-track {
-    background: rgba(138, 160, 189, 0.2);
+    background: rgba(255, 255, 255, 0.12);
   }
 
   .loader-fill {
-    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+    background: var(--accent-2);
   }
 }
 
-@keyframes brand-crash-shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-8px); }
-  40% { transform: translateX(7px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(2px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .crashtext .flew-away-value {
-    animation: none;
-  }
-}
 
 .game-play .play-board-wrapper .dom-container .fun-mode {
-  border-color: rgba(245, 165, 36, 0.45);
+  border-color: rgba(229, 5, 57, 0.45);
   color: var(--accent-2);
   letter-spacing: 1px;
 }
 
-// Cash-out is the action that matters mid-flight: amber, distinct from the teal BET.
+// Cash-out is the action that matters mid-flight: orange, distinct from the green BET.
 .btn-waiting {
   background: var(--cashout-bg);
-  border: 1px solid rgba(254, 215, 170, 0.7);
-  color: #2a1700;
+  border: 1px solid #ffbd71;
+  color: #ffffff;
 }
 
-// History pills by range: <2x muted teal, <10x amber, 10x+ rose.
-.game-play .result-history {
-  .blue { color: #5eead4 !important; }
-  .purple { color: var(--accent-2) !important; }
-  .big { color: var(--danger) !important; }
+// History by range: <2x blue, <10x purple, 10x+ magenta (colours sampled from the reference).
+.game-play .result-history,
+.info-board .bet-list-item-column.x {
+  .blue { color: #5cb0f7 !important; }
+  .purple { color: #8743ef !important; }
+  .big { color: #b02dae !important; }
 }
 
 .header .logo-container {
@@ -606,12 +713,12 @@
 // "Next round" / "betting closed" is a disabled BET, not an error: keep red for cancel only.
 .btn-danger:disabled {
   background: var(--idle-bg);
-  border-color: rgba(138, 160, 189, 0.3);
+  border-color: rgba(255, 255, 255, 0.12);
   color: var(--muted);
 }
 
 .total-win-progress-bar {
-  background: linear-gradient(90deg, var(--accent) 0%, #5eead4 100%) !important;
+  background: var(--accent) !important;
 }
 
 .info-board .top-rank {
@@ -624,4 +731,45 @@
 
 .info-board .prev-x {
   color: var(--accent-2);
+}
+
+.header .logo-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// Sizes measured off the reference header: badge 32px, wordmark ~0.6x badge height.
+.header .logo-container .games-badge {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ac87ef 0%, #6640d9 100%);
+
+  img {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.header .logo-container .brand-logo {
+  display: block;
+  height: 19px;
+  width: auto;
+}
+
+// Menu button: flat 32px circle, light three-line icon (reference header).
+.header .setting-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1a1a1a;
+  color: #e0e0e0;
+}
+
+.header .setting-button.active {
+  background: #2a2a2a;
 }

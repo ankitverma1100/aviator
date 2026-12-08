@@ -256,6 +256,7 @@ type TopWin = {
   winAmount: number;
   roundId: string;
   roundCrash: number;
+  createdAt: string;
 };
 
 // Seeded so the Top tab has content before the first round ends.
@@ -270,6 +271,8 @@ const topWins: TopWin[] = Array.from({ length: 20 }, (_, i) => {
     winAmount: round2(amount * settledMultiplier),
     roundId: String(900 - i),
     roundCrash: round2(settledMultiplier + Math.random() * 5),
+    // Spread over the past year so Day / Month / Year each show something.
+    createdAt: new Date(Date.now() - [0.2, 3, 20, 120][i % 4] * 24 * 60 * 60 * 1000 * Math.random()).toISOString(),
   };
 }).sort((a, b) => b.winAmount - a.winAmount);
 
@@ -284,6 +287,7 @@ function recordTopWins(r: Round) {
       winAmount: round2(bet.amount * bet.cashedAt),
       roundId: r.id,
       roundCrash: r.crashPoint,
+      createdAt: new Date().toISOString(),
     });
   });
   topWins.sort((a, b) => b.winAmount - a.winAmount);

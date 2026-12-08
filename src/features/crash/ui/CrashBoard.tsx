@@ -15,6 +15,10 @@ import {
 } from "../services/crashRealtime";
 import { createMockCrashRealtimeConnection } from "../services/mockBackend";
 import { brand } from "../../../shared/config/brand";
+import brandLogo from "../../../assets/images/aviator-logo.png";
+import avatar1 from "../../../assets/images/avatar1.png";
+import fairIcon from "../../../assets/images/fair-icon.png";
+import avatar2 from "../../../assets/images/avatar2.jpg";
 
 const createConnection = appConfig.features.mockBackend
   ? createMockCrashRealtimeConnection
@@ -49,6 +53,7 @@ export default function CrashBoard() {
   const [showCrashOverlay, setShowCrashOverlay] = React.useState(false);
   const [showCrashedText, setShowCrashedText] = React.useState(false);
   const [unityDomReady, setUnityDomReady] = React.useState(false);
+  const [cruising, setCruising] = React.useState(false);
 
   const previousGameStateRef = useRef<string>("BET");
   const startAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -62,17 +67,19 @@ export default function CrashBoard() {
   const sawCrashWithoutRoundRef = useRef(false);
   const lastHistoryRefreshRoundIdRef = useRef<string>("");
 
+  // The Unity plane finishes its climb ~4s into every flight (measured); the glow turns magenta from then on.
+  // shortcut: time-based, matches the current AirCrash build; Unity sends no "reached top" event.
+  useEffect(() => {
+    setCruising(false);
+    if (roundEvent !== "RUNNING") return;
+    const timer = window.setTimeout(() => setCruising(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [roundEvent]);
+
   const isSfxEnabled = useMemo(() => {
     const saved = localStorage.getItem("aviator-sfx-enabled");
     return saved !== "false";
   }, []);
-
-  const stageEffectClass = useMemo(() => {
-    if (roundEvent !== "RUNNING") return "";
-    if (currentSecondNum >= 10) return "danger";
-    if (currentSecondNum >= 4) return "hot";
-    return "steady";
-  }, [roundEvent, currentSecondNum]);
 
   const topCashout = useMemo(() => {
     if (!bettedUsers?.length) return 0;
@@ -327,7 +334,7 @@ export default function CrashBoard() {
   }, [unityRoundToken, myUnityContext, unityDomReady, unityLoading]);
 
   return (
-    <div className={`crash-container ${stageEffectClass}`}>
+    <div className="crash-container">
       {isConnected && (
         <div className="crash-topline">
           <div
@@ -357,9 +364,24 @@ export default function CrashBoard() {
         </div>
       )}
 
-      <div className="flight-motion" aria-hidden="true" />
+      {/* Recolours the prebuilt Unity scene by its red channel: teal background (red <= 6) -> black,
+          red curve/plane stay red, red-over-teal fill -> dark red. Axes and dots are cropped off in crash.scss.
+          shortcut: colour-keyed to the current AirCrash build, redo the matrix if Unity's colours change. */}
+      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+        <filter id="unity-recolor" colorInterpolationFilters="sRGB">
+          <feColorMatrix
+            type="matrix"
+            values="1.3 0 0 0 -0.032  0.12 0 0 0 -0.004  0.22 0 0 0 -0.007  0 0 0 1 0"
+          />
+        </filter>
+        {/* Waiting time: only the parked plane is drawn, so key on red minus green. That also blacks out the grey
+            axes and dots, which lets the layer shift right to show the whole plane (no fill to keep here). */}
+        <filter id="unity-recolor-idle" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="3 -3 0 0 0  0.12 -0.12 0 0 0  0.22 -0.22 0 0 0  0 0 0 1 0" />
+        </filter>
+      </svg>
 
-      <div className={`canvas ${roundEvent === "CRASHED" || showCrashOverlay ? "canvas-crashed" : ""}`}>
+      <div className={`canvas ${cruising ? "cruising" : ""} ${roundEvent === "BETTING" ? "idle" : ""} ${roundEvent === "CRASHED" || showCrashOverlay ? "canvas-crashed" : ""}`}>
         {unityDomReady ? (
           <Unity unityContext={myUnityContext} matchWebGLToCanvasSize={true} />
         ) : (
@@ -376,19 +398,40 @@ export default function CrashBoard() {
                 <div className="flew-away-value">{Number(currentSecondNum).toFixed(2)}x</div>
               </>
             ) : roundEvent === "BETTING" ? (
-              <div className="round-loading-screen">
-                <div className="brand-row">
-                  <span className="brand-mark">{brand.name}</span>
-                </div>
+              <div className="round-loading-screen" role="status" aria-label="Next round starting">
+                <img className="loading-logo" src={brand.partnerLogo || brandLogo} alt={brand.partnerName || brand.name} />
                 <div className="loader-track">
                   <div className="loader-fill"></div>
+                </div>
+                <div className="fair-badge">
+                  <div className="fair-name">
+                    <span className="fair-logo" aria-hidden="true">
+                      <img src={fairIcon} alt="" />
+                    </span>
+                    {brand.name}
+                  </div>
+                  <div className="fair-status">
+                    Official Game
+                    <svg className="fair-check" viewBox="0 0 16 16" aria-hidden="true">
+                      <circle cx="8" cy="8" r="8" fill="#5cc434" />
+                      <path d="M4.5 8.3l2.2 2.2 4.8-4.8" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
+                  <div className="fair-since">Since {brand.since}</div>
                 </div>
               </div>
             ) : (
               <div>
-                {Number(currentSecondNum).toFixed(2)} <span className="font-[900]">x</span>
+                {Number(currentSecondNum).toFixed(2)}x
               </div>
             )}
+            {/* Shown in every round state, like the reference (betting, flight and flew away). */}
+            <div className="players-bubble">
+              {[avatar1, avatar2, "./avatars/av-5.png"].map((fallback, i) => (
+                <img key={i} src={bettedUsers?.[i]?.avatar || bettedUsers?.[i]?.img || fallback} alt="" />
+              ))}
+              <span>{roundStats.players}</span>
+            </div>
           </div>
         </div>
       )}

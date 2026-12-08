@@ -133,6 +133,9 @@ const Bet = ({ index }: BetProps) => {
 	const [myBetAmount, setMyBetAmount] = React.useState(20);
 	const [activeBetId, setActiveBetId] = React.useState("");
 	const [cashingOut, setCashingOut] = React.useState(false);
+	// Bet tapped while betting is closed: placed automatically when the next round opens (kept apart from
+	// betState, which the round-change effects reset).
+	const [queuedForNext, setQueuedForNext] = React.useState(false);
 	const previousRoundIdRef = useRef<string>("");
 	const balance = Number(state.userInfo.balance) || 0;
 	const betBlockedReason =
@@ -278,7 +281,12 @@ const Bet = ({ index }: BetProps) => {
 	};
 
 	const handleBetButtonClick = async () => {
+		if (betBlockedReason === "NEXT ROUND") {
+			setQueuedForNext(true);
+			return;
+		}
 		if (!canPlaceBetNow) {
+			toast.error(betBlockedReason);
 			return;
 		}
 
@@ -442,6 +450,13 @@ const Bet = ({ index }: BetProps) => {
 	},[betAmount])
 
 	useEffect(() => {
+		if (!queuedForNext || roundEvent !== "BETTING" || !roundId) return;
+		setQueuedForNext(false);
+		void handleBetButtonClick();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [queuedForNext, roundEvent, roundId]);
+
+	useEffect(() => {
 		const previousRoundId = previousRoundIdRef.current;
 		if (!roundId) {
 			return;
@@ -538,7 +553,7 @@ const Bet = ({ index }: BetProps) => {
 									disabled={betState || betted}
 									onClick={() => manualPlus(value, String(value))}
 								>
-									<span>{value}</span>
+									<span>{value.toLocaleString("en-US")}</span>
 								</button>
 							))}
 						</div>
@@ -554,21 +569,24 @@ const Bet = ({ index }: BetProps) => {
 									</label>
 								</span>
 							</button>
-							: <button className="btn-danger bet-panel-action-button">WAITING</button> : betState ?
-							<>
-								<div className="btn-tooltip">Waiting for next round</div>
-								<button className="btn-danger h-[70%] bet-panel-action-button" onClick={() => {
-									void handleCashout(currentTarget);
-									update({ ...state, [`${index}autoCound`]: 0, userInfo: { ...state.userInfo, [index]: { ...state.userInfo[index], auto: false } } })
-								}}><label>CASH OUT</label></button>
-							</> :
+							: <button className="btn-danger bet-panel-action-button">WAITING</button> : queuedForNext || betState ?
+							<button className="btn-danger bet-panel-action-button" onClick={() => {
+								setQueuedForNext(false);
+								if (betState) onAutoBetClick(false);
+							}}>
+								<span>
+									<label>Cancel</label>
+									<label className="sub">Waiting for next round</label>
+								</span>
+							</button> :
+							// Always green while no bet is placed (reference); blocked reasons show as a toast on tap.
 							<button
 								onClick={handleBetButtonClick}
-								className={`${canPlaceBetNow ? "btn-success" : "btn-danger"} bet-panel-action-button`}
-								disabled={!canPlaceBetNow || placingBet}
+								className="btn-success bet-panel-action-button"
+								disabled={placingBet}
 							>
 								<span>
-									<label>{canPlaceBetNow ? (placingBet ? "PLACING..." : "BET") : betBlockedReason}</label>
+									<label>{placingBet ? "Placing..." : "Bet"}</label>
 									<label className="amount">
 										<span>{Number(betAmount).toFixed(2)}</span>
 										<span className="currency">{state.userInfo.currency}</span>
@@ -581,52 +599,45 @@ const Bet = ({ index }: BetProps) => {
 				{/* Auto */}
 				{
 					gameType === "auto" &&
-					<>
-						<div className="border-line"></div>
-						<div className="bet-panel-auto">
-							<div className="bet-panel-auto-play">
-								<div className="auto-bet">
-									{auto ? (
-										<button onClick={() => onAutoBetClick(false)} className="auto-play-btn btn-danger" >{autoCound}</button>
-									) : (
-										<button onClick={() => { setShowModal(true); }} className="auto-play-btn btn-primary">AUTO PLAY</button>
-									)}
-								</div>
-							</div>
-							<div className="bet-panel-auto-cashout">
-								<div className="bet-panel-auto-switcher">
-									<label className="label">Auto Cash Out</label>
-									{betted || betState ? (
-										<div className={`input-switch ${autoCashoutState ? "" : "off"}`}>
-											<span className="oval"></span>
-										</div>
-									) : (
-										<div onClick={() => { update({ [`${index}autoCashoutState`]: !autoCashoutState }) }} className={`input-switch ${autoCashoutState ? "" : "off"}`}>
-											<span className="oval"></span>
-										</div>
-									)}
-								</div>
-								<div className="bet-panel-auto-input">
-									<div className="cashout-snipper">
-										<div className={`snipper small ${autoCashoutState && !betState ? "" : "disabled"}`}>
-											<div className="input">
-												{autoCashoutState && !betState ? (
-													<input type="number"
-														onChange={(e) => { update({ ...state, userInfo: { ...state.userInfo, [`${index}`]: { ...state.userInfo[index], target: Number(e.target.value) } } }); setCashOut(Number(e.target.value)) }}
-														value={cashOut}
-														onBlur={(e) => onChangeBlur(Number(e.target.value) || 0, "cashOutAt")}
-													/>
-												) : (
-													<input type="number" value={cashOut.toFixed(2)} readOnly />
-												)}
-											</div>
-											<span className="text">x</span>
-										</div>
-									</div>
-								</div>
-							</div>
+					// One row like the reference: "Auto bet" switch (opens the auto-play setup), "Auto Cash Out" switch + target.
+					<div className="bet-panel-auto-row">
+						<div className="auto-field">
+							<span>Auto bet</span>
+							<button
+								type="button"
+								role="switch"
+								aria-checked={!!auto}
+								aria-label="Auto bet"
+								className={`mini-switch ${auto ? "on" : ""}`}
+								onClick={() => (auto ? onAutoBetClick(false) : setShowModal(true))}
+							/>
 						</div>
-					</>
+						<div className="auto-field">
+							<span>Auto Cash Out</span>
+							<button
+								type="button"
+								role="switch"
+								aria-checked={!!autoCashoutState}
+								aria-label="Auto cash out"
+								className={`mini-switch ${autoCashoutState ? "on" : ""}`}
+								disabled={betted || betState}
+								onClick={() => update({ [`${index}autoCashoutState`]: !autoCashoutState })}
+							/>
+							<label className={`cashout-pill ${autoCashoutState && !betState ? "" : "off"}`}>
+								<input
+									type="number"
+									aria-label="Auto cash out at"
+									step="0.01"
+									min="1.01"
+									value={autoCashoutState && !betState ? cashOut : cashOut.toFixed(2)}
+									readOnly={!autoCashoutState || betState}
+									onChange={(e) => { update({ ...state, userInfo: { ...state.userInfo, [`${index}`]: { ...state.userInfo[index], target: Number(e.target.value) } } }); setCashOut(Number(e.target.value)) }}
+									onBlur={(e) => onChangeBlur(Number(e.target.value) || 0, "cashOutAt")}
+								/>
+								<span aria-hidden="true">×</span>
+							</label>
+						</div>
+					</div>
 				}
 			</div>
 			{showModal &&

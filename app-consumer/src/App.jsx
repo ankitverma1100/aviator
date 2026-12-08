@@ -19,6 +19,15 @@ export default function App() {
       />
 
       <Route
+        path="/aviator-list"
+        element={
+          <ProtectedRoute>
+            <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
         path="/game/aviator"
         element={
           <ProtectedRoute>

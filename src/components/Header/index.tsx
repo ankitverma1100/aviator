@@ -3,6 +3,8 @@ import React from "react";
 import SettingsMenu from "./SettingsMenu";
 
 import { brand } from "../../shared/config/brand";
+import AviatorLogo from "../../assets/images/aviator-logo.png";
+import GamesIcon from "../../assets/images/games-icon.png";
 import "../../index.scss";
 import "./header.scss";
 import Context from "../../context";
@@ -17,12 +19,25 @@ export default function Header() {
   );
   const [, setFireSystem] = React.useState(false);
 
+  // In the lobby iframe the parent app leaves the game; opened on its own, go back.
+  const exitGame = () => {
+    if (window.parent !== window) window.parent.postMessage({ type: "AVIATOR_EXIT" }, "*");
+    else window.history.back();
+  };
+
   return (
     <div className={`header flex-none items-center ${msgTab && 'chat-size'}`}>
+      <div className="exit-bar">
+        <span className="exit-bar-title">Aviator</span>
+        <button className="exit-bar-button" type="button" onClick={exitGame}>EXIT</button>
+      </div>
       <div className="header-container">
         <div className="header-first">
           <div className="logo-container">
-            <span className="logo brand-wordmark">{brand.name}</span>
+            <span className="games-badge" aria-hidden="true">
+              <img src={GamesIcon} alt="" />
+            </span>
+            <img className="brand-logo" src={AviatorLogo} alt={brand.name} />
           </div>
 
           <button className="howto" onClick={() => setHowto("short")}>

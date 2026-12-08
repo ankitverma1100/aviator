@@ -1,7 +1,7 @@
 import React from "react";
 import AllData from "./all-data";
 import PreviousData from "./previous-data";
-import TopData from "./top-data";
+import TopHistory from "./top-history";
 import Context from "../../context";
 import "./bets.scss";
 import { brand } from "../../shared/config/brand";
@@ -49,15 +49,14 @@ export default function BetsUsers() {
           ) : headerType === "previous" ? (
             <PreviousData previousHand={previousHand} />
           ) : headerType === "top" ? (
-            <TopData />
+            <TopHistory />
           ) : null}
         </div>
         <div className="bets-footer">
           <div className="provably-fair-block">
-            <span>This game is </span>
             <div className="provably-fair" onClick={() => setShowModal(true)}>
               <div className="i-fair"></div>
-              <span className="text-provably-fair">Provably Fair</span>
+              <span className="text-provably-fair">Provably Fair Game</span>
             </div>
           </div>
         </div>

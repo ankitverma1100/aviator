@@ -39,17 +39,14 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
 
           .payout {
             display: flex;
-            margin-right: 4px;
-            margin-left: 1px;
+            margin-right: 11px;
             position: relative;
             z-index: 1;
             cursor: pointer;
 
             .item {
-              padding: 2px 11px;
-              border-radius: 11px;
-              background-color: #00000080;
-              font-weight: 700 !important;
+              padding: 0;
+              font-weight: 400;
             }
 
             .blue {
@@ -78,60 +75,26 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
 
       .button-block {
         height: 100%;
-        width: 52px;
+        display: flex;
+        align-items: center;
         z-index: 101;
 
         .button {
-          margin-left: 6px;
+          margin-left: 8px;
           position: relative;
           z-index: 9;
           display: flex;
           align-items: center;
           justify-content: center;
-          width: 46px;
-          height: 22px;
-          border-radius: 13px;
-          border: solid 1px #414148;
-          background: #252528;
+          width: 23px;
+          height: 16px;
+          padding: 0;
+          border-radius: 999px;
+          border: 0;
+          background: #2c2d30;
+          color: #d8d8d8;
+          fill: currentColor;
           cursor: pointer;
-
-          .trigger {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            &:hover {
-              .history-icon {
-                background: url(../../assets/images/history-i-hover.svg) no-repeat center center/contain;
-              }
-
-              .dd-icon {
-                background: url(../../assets/images/dd-hover.svg) no-repeat center center/contain;
-              }
-            }
-
-            .history-icon {
-              width: 14px;
-              height: 13px;
-              background: url(../../assets/images/history-i.svg) no-repeat center center/contain;
-              margin-right: 5px;
-            }
-
-            .dd-icon {
-              width: 10px;
-              height: 10px;
-              transition: transform .5s;
-              background: url(../../assets/images/dd.svg) no-repeat center center/contain;
-
-              &.up {
-                transform: rotate(180deg);
-              }
-            }
-          }
-        }
-
-        .dropdown-toggle {
-          white-space: nowrap;
         }
       }
     }
@@ -695,126 +658,6 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
   height: 100%;
   position: relative;
   overflow: hidden;
-
-  &.steady .crashtext {
-    text-shadow: 0 0 12px rgba(72, 203, 255, 0.35);
-  }
-
-  &.hot .crashtext {
-    text-shadow: 0 0 18px rgba(255, 181, 66, 0.45);
-  }
-
-  &.danger .crashtext {
-    text-shadow: 0 0 24px rgba(255, 61, 61, 0.6);
-    animation: dangerPulse 0.45s infinite alternate;
-  }
-
-  &.steady .flight-motion {
-    opacity: 0.28;
-  }
-
-  &.hot .flight-motion {
-    opacity: 0.36;
-  }
-
-  &.danger .flight-motion {
-    opacity: 0.44;
-  }
-
-  &.steady .flight-motion::before {
-    animation-duration: 5.5s;
-  }
-
-  &.hot .flight-motion::before {
-    animation-duration: 3.4s;
-  }
-
-  &.danger .flight-motion::before {
-    animation-duration: 2.1s;
-  }
-
-  &.steady .flight-motion::after {
-    animation-duration: 7.2s;
-  }
-
-  &.hot .flight-motion::after {
-    animation-duration: 4.8s;
-  }
-
-  &.danger .flight-motion::after {
-    animation-duration: 3s;
-  }
-}
-
-.flight-motion {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 220ms ease;
-}
-
-.flight-motion::before,
-.flight-motion::after {
-  content: "";
-  position: absolute;
-  inset: -30%;
-  transform-origin: center;
-}
-
-.flight-motion::before {
-  background-image:
-    repeating-radial-gradient(
-      circle at center,
-      rgba(255, 255, 255, 0.2) 0px,
-      rgba(255, 255, 255, 0.2) 1px,
-      rgba(255, 255, 255, 0) 9px,
-      rgba(255, 255, 255, 0) 24px
-    );
-  animation: flightPulse linear infinite;
-}
-
-.flight-motion::after {
-  background-image:
-    repeating-linear-gradient(
-      115deg,
-      rgba(122, 209, 255, 0.18) 0px,
-      rgba(122, 209, 255, 0.18) 2px,
-      rgba(122, 209, 255, 0) 2px,
-      rgba(122, 209, 255, 0) 16px
-    );
-  mix-blend-mode: screen;
-  animation: flightStreak linear infinite;
-}
-
-@keyframes dangerPulse {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.015);
-  }
-}
-
-@keyframes flightPulse {
-  0% {
-    transform: scale(0.96);
-    opacity: 0.35;
-  }
-  100% {
-    transform: scale(1.35);
-    opacity: 0;
-  }
-}
-
-@keyframes flightStreak {
-  0% {
-    transform: translate3d(-18%, -10%, 0) scale(1.05);
-  }
-  100% {
-    transform: translate3d(16%, 10%, 0) scale(1.2);
-  }
 }
 
 .crash-topline {
@@ -937,101 +780,134 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
     color: #ffcdc9;
   }
 
+  // Waiting screen. Sizes measured off the reference (2x screenshot / 2, 360x196 stage).
+  // Transparent so the stage rays and Unity's parked plane (bottom-left) show through.
   .round-loading-screen {
-    width: min(520px, 86vw);
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-    padding: 14px 18px;
-    border-radius: 14px;
-    background: linear-gradient(180deg, rgba(12, 14, 19, 0.88) 0%, rgba(9, 10, 14, 0.82) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    justify-content: flex-start;
+    padding-top: 30px;
     color: #f3f4f8;
-  }
-
-  .brand-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
     line-height: 1;
   }
 
-  .ufc-mark {
-    font-size: clamp(30px, 5.2vw, 58px);
-    color: #ff2948;
-    font-weight: 900;
-    font-style: italic;
-    letter-spacing: 0.5px;
-  }
-
-  .divider {
-    width: 2px;
-    height: clamp(32px, 5vw, 56px);
-    background: rgba(255, 255, 255, 0.55);
-  }
-
-  .brand-mark {
-    font-size: clamp(30px, 4.8vw, 54px);
-    color: #ff3155;
-    font-family: "Brush Script MT", "Segoe Script", cursive;
-    font-weight: 700;
-    transform: translateY(2px);
-  }
-
-  .partners-title {
-    font-size: clamp(14px, 2vw, 34px);
-    font-weight: 800;
-    letter-spacing: 0.8px;
-    color: #f2f4f8;
+  .loading-logo {
+    height: 64px;
+    width: auto;
+    margin-bottom: 3px;
   }
 
   .loader-track {
-    width: min(220px, 55vw);
+    width: 200px;
+    max-width: 60%;
     height: 4px;
+    margin-bottom: 9px;
     border-radius: 999px;
-    background: #353a44;
+    background: #2c2d33;
     overflow: hidden;
   }
 
   .loader-fill {
-    width: 36%;
+    width: 100%;
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #ff0f52 0%, #ff4f79 100%);
-    animation: roundLoadingPulse 1.3s ease-in-out infinite alternate;
+    background: var(--accent-2, #e50539);
+    // Matches BETTING_MS in mockBackend.ts.
+    animation: roundLoadingFill 6s linear forwards;
   }
 
-  .spribe-badge {
-    min-width: 118px;
+  .fair-badge {
+    width: 106px;
     border-radius: 10px;
-    border: 1px solid rgba(123, 204, 56, 0.65);
-    background: linear-gradient(180deg, rgba(31, 42, 15, 0.95) 0%, rgba(25, 34, 14, 0.92) 100%);
-    padding: 6px 8px;
+    border: 1.5px solid #6fb43a;
+    background: #2f4417;
+    padding: 6px 7px;
     text-align: center;
   }
 
-  .spribe-name {
-    font-size: 12px;
-    line-height: 1;
+  .fair-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 24px;
+    font-size: 15px;
     font-weight: 800;
-    letter-spacing: 0.8px;
-    color: #f0f2f4;
-    margin-bottom: 5px;
+    color: #fff;
+    margin-bottom: 2px;
   }
 
-  .spribe-status {
-    font-size: 11px;
-    line-height: 1;
-    color: #9ded69;
-    margin-bottom: 4px;
+  // Round logo in the badge (reference has a 24px round mark before the name).
+  .fair-logo {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0) 72%);
+
+    img {
+      width: 20px;
+      height: 20px;
+    }
   }
 
-  .spribe-since {
+  .fair-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 20px;
     font-size: 10px;
+    font-weight: 500;
+    color: #8fe35a;
+    border: 1px solid #8fe35a;
+    border-radius: 6px;
+    margin-bottom: 3px;
+  }
+
+  .fair-check {
+    width: 11px;
+    height: 11px;
+    flex: none;
+  }
+
+  .fair-since {
+    font-size: 9px;
+    font-weight: 500;
+    color: #e4e8df;
+  }
+
+  .players-bubble {
+    position: absolute;
+    right: 6px;
+    bottom: 8px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    padding: 4px 12px 4px 4px;
+    border-radius: 999px;
+    background: rgba(40, 40, 42, 0.9);
+    font-size: 12px;
+    font-weight: 500;
     line-height: 1;
-    color: #cdd6c5;
+
+    img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid #3d8f1f;
+      object-fit: cover;
+      margin-right: -6px;
+    }
+
+    span {
+      margin-left: 14px;
+    }
   }
 
   .betting-label {
@@ -1074,17 +950,6 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
 
   &.red {
     color: red !important;
-  }
-}
-
-@keyframes roundLoadingPulse {
-  0% {
-    width: 28%;
-    opacity: 0.75;
-  }
-  100% {
-    width: 72%;
-    opacity: 1;
   }
 }
 
@@ -1295,132 +1160,81 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
   background-color: #131313b3 !important;
 }
 
+// New result: strip slides right by one item while the new number zooms in from nothing.
+.result-history .payouts-block.sliding {
+  animation: historySlide 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  .payout:first-child .item {
+    animation: historyZoom 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes historySlide {
+  from { transform: translateX(calc(-1 * var(--slide-by, 44px))); }
+  to { transform: translateX(0); }
+}
+
+@keyframes historyZoom {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-history .payouts-block.sliding,
+  .result-history .payouts-block.sliding .payout:first-child .item {
+    animation: none;
+  }
+}
+
+// Round history panel: covers the strip and the top of the stage (sizes from the reference, 2x / 2).
 .dropdown-menu {
-  will-change: transform;
   position: absolute;
-  transform: translate(-5px, 22px);
   top: 0;
   left: 0;
-  background-color: initial;
-  border: unset;
-  margin: -26px 0 0;
-  padding: 0;
-  right: auto;
-  bottom: auto;
-  z-index: 100;
-  float: left;
-  min-width: 10rem;
-  font-size: 1rem;
-  text-align: left;
-  list-style: none;
-  border-radius: 0.25rem;
-  background-clip: padding-box;
+  right: 0;
+  z-index: 102;
 
-    .wrapper {
-    border-radius: 16px;
+  .wrapper {
+    border-radius: 12px;
     box-shadow: 0 2px 20px #00000080;
-    background-color: #1f2128;
-    margin: 0 5px;
-    width: 100%;
+    background-color: #1b1c1d;
 
     .header-2 {
       height: 32px;
       display: flex;
-      justify-content: flex-start;
+      justify-content: space-between;
       align-items: center;
-      font-size: 14px;
+      padding: 0 7px 0 13px;
+      font-size: 12px;
+      color: #a3a3a3;
+    }
 
-      div {
-        margin-left: 10px;
-        text-transform: uppercase;
-      }
+    .history-close {
+      width: 24px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: #2c2d30;
+      color: #d8d8d8;
+      cursor: pointer;
     }
 
     .payouts-block {
-      background-color: #262830;
       display: flex;
       flex-wrap: wrap;
-      padding: 5px;
-      border-radius: 0 0 16px 16px;
-      font-size: 12px;
+      gap: 4px 11px;
+      padding: 0 12px 6px;
+      font-size: 13px;
+      line-height: 22px;
 
-      .payout {
-        margin: 3px;
-        cursor: pointer;
-
-        .bubble-multiplier {
-          padding: 3px 11px;
-          border-radius: 11px;
-          background-color: #00000080;
-          font-weight: 700;
-        }
-      }
-
-      .blue {
-        color: rgb(52, 180, 255);
-      }
-
-      .purple {
-        color: rgb(145, 62, 248);
-      }
-
-      .big {
-        color: rgb(192, 23, 180);
+      .bubble-multiplier {
+        cursor: default;
       }
     }
-  }
-}
-
-.history-filter-row {
-  display: flex;
-  gap: 6px;
-  padding: 0 8px 8px;
-
-  button {
-    border: 1px solid #3a3d47;
-    background: #252831;
-    color: #bfc3cc;
-    font-size: 11px;
-    border-radius: 10px;
-    padding: 4px 8px;
-    cursor: pointer;
-
-    &.active {
-      color: #fff;
-      border-color: #595f72;
-      background: #353a49;
-    }
-  }
-}
-
-.top-multipliers {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 0 8px 8px;
-  font-size: 11px;
-
-  .label {
-    color: #a8abb4;
-    font-weight: 700;
-  }
-
-  .top-chip {
-    background: rgba(0, 0, 0, 0.35);
-    border-radius: 999px;
-    padding: 2px 8px;
-    font-weight: 700;
-  }
-
-  .blue {
-    color: rgb(52, 180, 255);
-  }
-  .purple {
-    color: rgb(145, 62, 248);
-  }
-  .big {
-    color: rgb(192, 23, 180);
   }
 }
 
@@ -2211,11 +2025,6 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
     font-size: clamp(62px, 15vw, 92px);
   }
 
-  .crashtext .round-loading-screen {
-    width: min(92vw, 420px);
-    gap: 8px;
-    padding: 12px 14px;
-  }
 
   .reconnect-banner {
     top: 78px;
@@ -2309,108 +2118,6 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
   }
 }
 
-.bet-control .controls.bet-panel {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  padding: 12px !important;
-  align-items: stretch !important;
-}
-
-.bet-control .bet-panel-navigation {
-  width: min(100%, 260px) !important;
-  max-width: 260px;
-  margin: 0 auto !important;
-}
-
-.bet-control .bet-panel-switcher {
-  width: 100% !important;
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-}
-
-.bet-control .bet-panel-switcher button {
-  width: 100% !important;
-  min-width: 0 !important;
-}
-
-.bet-control .bet-panel-main {
-  width: 100% !important;
-  max-width: 280px !important;
-  min-width: 0 !important;
-  margin: 10px auto 0 !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 12px !important;
-}
-
-.bet-control .bet-panel-inputs,
-.bet-control .bet-panel-actions {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-}
-
-.bet-control .bet-panel-spinner,
-.bet-control .bet-panel-options {
-  width: 100% !important;
-  max-width: none !important;
-}
-
-.bet-control .bet-panel-spinner .spinner {
-  width: 100% !important;
-}
-
-.bet-control .bet-panel-options {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-}
-
-.bet-control .bet-panel-options .bet-opt {
-  width: 100% !important;
-  margin: 0 !important;
-}
-
-.bet-control .bet-panel-actions {
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-}
-
-.bet-control .bet-panel-actions .btn-tooltip {
-  margin-bottom: 6px;
-}
-
-.bet-control .bet-panel-action-button {
-  width: 100% !important;
-  min-width: 0 !important;
-  min-height: 78px !important;
-}
-
-.bet-control .bet-panel-action-button .amount {
-  font-size: 16px !important;
-}
-
-.bet-control .bet-panel-action-button .currency {
-  font-size: 12px !important;
-}
-
-@media (min-width: 520px) {
-  .bet-control .bet-panel-options {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  }
-}
-
-@media (min-width: 900px) {
-  .bet-control .bet-panel-main {
-    max-width: 390px !important;
-    grid-template-columns: minmax(160px, 180px) minmax(0, 1fr) !important;
-    align-items: stretch !important;
-  }
-}
-
 .bet-control .bet-panel-shell {
   display: flex;
   flex-direction: column;
@@ -2418,17 +2125,16 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
   height: auto;
   min-width: 0;
   max-width: 100%;
-  padding: 12px;
-  gap: 12px;
+  // Sizes measured off the reference panel (2x screenshot / 2): 144px tall at phone width.
+  padding: 8px;
+  gap: 8px;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background:
-    radial-gradient(circle at 20% -20%, rgba(255, 106, 106, 0.14) 0%, rgba(255, 106, 106, 0) 52%),
-    linear-gradient(180deg, #1a1b22 0%, #12131a 100%);
+  border: 0;
+  background: #1b1c1d;
 }
 
 .bet-control .bet-panel-tabs {
-  width: min(100%, 260px);
+  width: min(100%, 208px);
   margin: 0 auto;
 }
 
@@ -2436,11 +2142,11 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  padding: 2px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: #0c0f14;
+  gap: 0;
+  padding: 4px;
+  border-radius: 999px;
+  border: 0;
+  background: #141516;
 }
 
 .bet-control .bet-panel-tab {
@@ -2448,7 +2154,7 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
   min-width: 0;
   height: 24px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 999px;
   background: transparent;
   color: #9ea0a3;
   font-size: 12px;
@@ -2457,17 +2163,20 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
 
 .bet-control .bet-panel-tab.active {
   color: #ffffff;
-  background: #2f343b;
+  background: #2c2d30;
 }
 
+// Inputs left, big action button right, at every width.
 .bet-control .bet-panel-main {
-  width: min(100%, 280px);
+  width: min(100%, 600px);
   max-width: 100%;
   min-width: 0;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: minmax(0, 137fr) minmax(0, 203fr);
+  align-items: stretch;
+  gap: 8px;
+  padding-left: 2px;
 }
 
 .bet-control .bet-panel-inputs,
@@ -2484,15 +2193,15 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
 .bet-control .bet-panel-spinner-track {
   width: 100%;
   min-width: 0;
-  min-height: 36px;
+  min-height: 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 0 10px;
-  border-radius: 22px;
-  background: #0e1118;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 4px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #141414;
+  border: 0;
 }
 
 .bet-control .bet-panel-spinner-track.disabled {
@@ -2506,14 +2215,18 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
 }
 
 .bet-control .bet-panel-spinner-buttons button {
-  width: 18px;
-  height: 18px;
-  min-width: 18px;
-  min-height: 18px;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
   margin: 0;
   padding: 0;
   border: 0;
-  background-color: transparent;
+  border-radius: 50%;
+  background-color: #2f3034;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px;
   cursor: pointer;
 }
 
@@ -2540,6 +2253,7 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
   color: #fff;
   text-align: center;
   padding: 0;
+  font-size: clamp(16px, 4.3vw, 22px);
   font-weight: 700;
   outline: none;
 }
@@ -2548,20 +2262,20 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 6px;
+  gap: 4px 7px;
+  margin-top: 4px;
 }
 
 .bet-control .bet-panel-options .bet-opt {
   width: 100%;
-  height: 28px;
+  height: 24px;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 10px;
-  background: #0f1219;
-  color: #9facbe;
-  font-size: 13px;
+  border-radius: 999px;
+  background: #141516;
+  color: #8a8a8b;
+  font-size: clamp(13px, 3.7vw, 18px);
   cursor: pointer;
 }
 
@@ -2569,10 +2283,14 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
   color: inherit;
 }
 
+// Dark 4px ring around the action button (reference).
 .bet-control .bet-panel-actions {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  padding: 4px;
+  border-radius: 22px;
+  background: #141516;
 }
 
 .bet-control .bet-panel-actions .btn-tooltip {
@@ -2585,8 +2303,9 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
 .bet-control .bet-panel-action-button {
   width: 100%;
   min-width: 0;
-  min-height: 82px;
-  border-radius: 16px;
+  flex: 1 1 auto;
+  min-height: 76px;
+  border-radius: 18px;
 }
 
 .bet-control .bet-panel-action-button > span {
@@ -2600,83 +2319,133 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
   display: inline-flex;
   margin: 0;
   line-height: 1;
-  text-transform: uppercase;
+  font-size: clamp(18px, 5.9vw, 32px);
 }
 
 .bet-control .bet-panel-action-button .amount {
-  font-size: 16px;
-  margin-top: 4px;
+  font-size: clamp(18px, 5.9vw, 32px);
+  margin-top: 6px;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.bet-control .bet-panel-action-button .sub {
+  margin-top: 8px;
+  font-size: clamp(12px, 3.4vw, 18px);
+  font-weight: 700;
+  color: #ffffffcc;
 }
 
 .bet-control .bet-panel-action-button .currency {
-  font-size: 12px;
+  font-size: 0.75em;
 }
 
-.bet-control .bet-panel-auto {
-  width: min(100%, 280px);
-  max-width: 100%;
-  min-width: 0;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  padding-top: 4px;
-}
-
-.bet-control .bet-panel-auto-play,
-.bet-control .bet-panel-auto-cashout {
-  width: 100%;
-  min-width: 0;
-}
-
-.bet-control .bet-panel-auto-play .auto-bet,
-.bet-control .bet-panel-auto-cashout {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.bet-control .bet-panel-auto-play .auto-play-btn {
-  width: 100%;
-  min-height: 32px;
-}
-
-.bet-control .bet-panel-auto-switcher {
+// Auto tab row (reference, 2x / 2): separator, "Auto bet" switch, "Auto Cash Out" switch + 80px target pill.
+.bet-control .bet-panel-auto-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-width: 0;
-}
-
-.bet-control .bet-panel-auto-switcher .label {
-  min-width: 0;
+  margin: 0 -8px;
+  padding: 7px 13px 0;
+  border-top: 1px solid #141516;
+  color: #ccc;
   font-size: 12px;
 }
 
-.bet-control .bet-panel-auto-input {
-  flex: 0 0 auto;
+.bet-control .auto-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
 }
 
-.bet-control .bet-panel-auto-input .cashout-snipper {
-  width: 88px;
-}
+.bet-control .mini-switch {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #141516;
+  cursor: pointer;
 
-@media (min-width: 520px) {
-  .bet-control .bet-panel-options {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  &::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #2c2d30;
+    transition: transform 150ms ease, background 150ms ease;
+  }
+
+  &.on {
+    background: #28a909;
+  }
+
+  &.on::after {
+    transform: translateX(12px);
+    background: #fff;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
   }
 }
 
-@media (min-width: 900px) {
-  .bet-control .bet-panel-main {
-    width: min(100%, 390px);
-    grid-template-columns: minmax(160px, 180px) minmax(0, 1fr);
-    align-items: stretch;
+.bet-control .cashout-pill {
+  display: flex;
+  align-items: center;
+  width: 80px;
+  height: 24px;
+  margin: 0;
+  padding: 0 8px 0 12px;
+  border-radius: 999px;
+  background: #141516;
+  color: #fff;
+  font-size: 13px;
+
+  input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    outline: none;
+    -moz-appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
   }
 
-  .bet-control .bet-panel-auto {
-    width: min(100%, 390px);
+  span {
+    margin-left: 4px;
+    color: #5c5c5d;
   }
+
+  &.off {
+    color: #717171;
+  }
+}
+
+// Countdown: starts full and drains to empty as betting closes.
+@keyframes roundLoadingFill {
+  from { width: 100%; }
+  to { width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crashtext .loader-fill { animation: none; width: 100%; }
 }

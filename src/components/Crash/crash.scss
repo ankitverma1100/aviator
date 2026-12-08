@@ -10,29 +10,78 @@ body {
   height: 100%;
 }
 
+// Flight scene: our own rays + blue glow; Unity is recoloured to black/red and screened on top,
+// so its black areas let this background show through (colours sampled from the reference).
 .canvas {
   width: 100%;
   height: 100%;
   position: relative;
   z-index: 1;
+  background: repeating-conic-gradient(from 0deg at 0% 100%, #000 0deg 5deg, #0c0c0c 5deg 10deg);
 
-  canvas {
-    width: 100%;
-    height: 100%;
-    opacity: 1;
-    transition: opacity 120ms ease-out, transform 160ms ease-out, filter 160ms ease-out;
+  // Centre glow: blue while the plane climbs, crossfades to magenta once it levels off (.cruising).
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transition: opacity 1.2s ease;
   }
 
-  &.canvas-crashed {
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
+  &::before {
+    background: radial-gradient(ellipse 45% 42% at 50% 50%, rgba(40, 84, 116, 0.75) 0%, rgba(40, 84, 116, 0) 100%);
+  }
 
-    canvas {
-      opacity: 0 !important;
-      transform: scale(1.03);
-      filter: blur(1px);
-    }
+  &::after {
+    background: radial-gradient(ellipse 45% 42% at 50% 50%, rgba(80, 26, 80, 0.75) 0%, rgba(80, 26, 80, 0) 100%);
+    opacity: 0;
+  }
+
+  &.cruising::before {
+    opacity: 0;
+  }
+
+  &.cruising::after {
+    opacity: 1;
+  }
+
+  // Waiting time: no glow (reference), parked plane fully in view ~6px from the left.
+  &.idle::before {
+    opacity: 0;
+  }
+
+  &.idle canvas {
+    filter: url(#unity-recolor-idle);
+    transform: translate(8px, -2px);
+  }
+
+  // Unity's own cruise motion is tiny (~10px); bob the whole layer so the plane drifts like the reference.
+  // Only down/left: moving up or right would expose the cropped axes or clip the plane at the top.
+  &.cruising canvas {
+    animation: planeCruise 2.6s ease-in-out infinite alternate;
+  }
+
+  overflow: hidden;
+
+  // Unity draws its axes ~30px in (33 clears the line itself) from the bottom-left; push them off-stage so the curve starts in the corner.
+  canvas {
+    position: absolute;
+    z-index: 1;
+    left: calc(-1 * var(--unity-origin-x, 33px));
+    bottom: calc(-1 * var(--unity-origin-y, 33px));
+    width: calc(100% + var(--unity-origin-x, 33px));
+    height: calc(100% + var(--unity-origin-y, 33px));
+    opacity: 1;
+    filter: url(#unity-recolor);
+    mix-blend-mode: screen;
+    transition: opacity 120ms ease-out, transform 160ms ease-out;
+  }
+
+  // Crash: hide only Unity's plane/curve; the rays and glow stay behind "FLEW AWAY!".
+  &.canvas-crashed canvas {
+    opacity: 0 !important;
+    pointer-events: none;
   }
 }
 
@@ -72,4 +121,15 @@ body {
   100% {
     transform: rotate(360deg);
   }
+}
+
+@keyframes planeCruise {
+  0% { transform: translate(0, 0); }
+  35% { transform: translate(-4px, 14px); }
+  70% { transform: translate(-6px, 24px); }
+  100% { transform: translate(-2px, 8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas.cruising canvas { animation: none; }
 }

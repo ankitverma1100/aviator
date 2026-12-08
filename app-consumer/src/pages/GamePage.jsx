@@ -172,6 +172,10 @@ export default function GamePage() {
       }
 
       const { type } = event.data || {};
+      if (type === "AVIATOR_EXIT") {
+        navigate("/dashboard");
+        return;
+      }
       if (type !== "AVIATOR_IFRAME_READY") {
         return;
       }
