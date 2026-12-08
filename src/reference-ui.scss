@@ -327,20 +327,6 @@
   font-size: 11px;
 }
 
-.crash-topline {
-  top: 34px; // below the FUN MODE bar
-  left: 8px;
-  right: 8px;
-  flex-wrap: wrap;
-}
-
-.crash-topline .round-stats {
-  background: rgba(7, 9, 12, 0.75);
-  flex-wrap: wrap;
-  max-width: 100%;
-  row-gap: 4px;
-}
-
 .bet-controls {
   padding-top: 0 !important;
 }
@@ -510,13 +496,6 @@
     font-size: 18px;
   }
 
-  .crash-topline {
-    gap: 6px;
-  }
-
-  .crash-topline .round-stats {
-    display: none;
-  }
 }
 
 @media (max-width: 479.98px) {

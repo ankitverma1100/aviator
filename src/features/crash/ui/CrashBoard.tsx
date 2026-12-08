@@ -81,10 +81,6 @@ export default function CrashBoard() {
     return saved !== "false";
   }, []);
 
-  const topCashout = useMemo(() => {
-    if (!bettedUsers?.length) return 0;
-    return Math.max(...bettedUsers.map((item) => Number(item.cashOut || 0)));
-  }, [bettedUsers]);
   const unityRoundToken = useMemo(() => {
     if (roundEvent === "RUNNING") return 2;
     if (roundEvent === "CRASHED") return 5;
@@ -335,18 +331,6 @@ export default function CrashBoard() {
 
   return (
     <div className="crash-container">
-      {isConnected && (
-        <div className="crash-topline">
-          <div
-            className="round-stats"
-            title={`Total bet ${roundStats.totalBet.toFixed(2)} · Total payout ${roundStats.totalCashOut.toFixed(2)}`}
-          >
-            <span>Players: {roundStats.players}</span>
-            <span>Top win: {topCashout.toFixed(2)}</span>
-          </div>
-        </div>
-      )}
-
       {!isConnected && (
         <div className="reconnect-banner" role="status">
           {connectionStatus === "DISCONNECTED" ? (

@@ -660,54 +660,6 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
   overflow: hidden;
 }
 
-.crash-topline {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  z-index: 9;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-
-  .socket-pill {
-    border-radius: 999px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    padding: 3px 8px;
-    border: 1px solid transparent;
-    background: rgba(0, 0, 0, 0.4);
-
-    &.connected {
-      color: #54dd7d;
-      border-color: rgba(84, 221, 125, 0.4);
-    }
-    &.connecting,
-    &.reconnecting {
-      color: #ffcc5c;
-      border-color: rgba(255, 204, 92, 0.45);
-    }
-    &.disconnected {
-      color: #ff6f6f;
-      border-color: rgba(255, 111, 111, 0.45);
-    }
-  }
-
-  .round-stats {
-    display: flex;
-    gap: 10px;
-    font-size: 11px;
-    font-weight: 600;
-    color: #d8d8dc;
-    background: rgba(10, 11, 14, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 999px;
-    padding: 4px 10px;
-  }
-}
-
 .reconnect-banner {
   position: absolute;
   top: 42px;
@@ -792,6 +744,14 @@ $btn-color: linear-gradient (90deg, rgb(43, 35, 87) 0%, rgb(43, 35, 87) 100%);
     padding-top: 30px;
     color: #f3f4f8;
     line-height: 1;
+  }
+
+  // Desktop: the stage is tall, so centre the branding instead of pinning it to the top.
+  @media (min-width: 992px) {
+    .round-loading-screen {
+      justify-content: center;
+      padding-top: 0;
+    }
   }
 
   .loading-logo {
